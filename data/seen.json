@@ -1,1 +1,22 @@
-[]
+[
+  "https://openai.com/index/openai-aws-reinvent-2026",
+  "https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research",
+  "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity",
+  "https://blog.google/innovation-and-ai/technology/developers-tools/google-antigravity-varun-mohan",
+  "https://huggingface.co/blog/allenai/dr-tulu2",
+  "https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra",
+  "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOUkFpRjZyN2diZHJMR2kwZ3ZIMDRaemE4TGZOSDdCWjhIRFZ4alZUeHB0QTVsZHlQR09ueTNXeE9waWpHQThWalFzN05Bc0pBaW9wNEJhTHgzZHBHUFFmUl95aC01bkFHOWo4MzkwSVF1dnVhUU1abDdVSl8yNGVLdHVOajJKVWFna3M3YUMwNktmR1VGRjV3OVprUzZ2MkZFcU5sWEZMYlo?oc=5",
+  "https://news.google.com/rss/articles/CBMijAFBVV95cUxORERDZHRUUU9zQmswcjhIYTdrSHlVUGpNbldKVUxFWm4tVXF5TElfaXhXR2ZnTThQRjlHRDNTRWhyek1VQjl5VGg0Njg4S2VVNFkwY1ZGRE1ZT0g4YUNCbnZmNExyTWJsYzNKbUt1RWN3YWtjdEQ3OC16VHkyVTdncUZKaC03WHc1NVZ0ag?oc=5",
+  "https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review",
+  "https://simonwillison.net/2026/Dec/1/ty",
+  "https://simonwillison.net/2026/Dec/1/at-protocol-spaces",
+  "https://vercel.com/changelog/new-domain-pages-for-setup-traffic-and-dns",
+  "https://blog.cloudflare.com/pq-is-still-safe",
+  "https://www.theverge.com/ai-artificial-intelligence/1048360/anthropic-seemed-poised-to-end-privacy-then-its-research-dropped",
+  "https://www.theverge.com/tech/1048395/google-ai-search-roadmap-report",
+  "https://techcrunch.com/2026/12/01/spacex-is-planning-to-launch-19-billion-of-chips-into-space-every-year",
+  "https://techcrunch.com/2026/12/01/once-worth-over-1b-bankrupt-character-ai-is-poised-to-sell-user-data-for-10m-to-an-anonymous-bidder",
+  "https://astral.sh/blog/ty-1.0",
+  "https://www.requesty.ai/blog/claude-5-minute-prompt-cache",
+  "https://draftmux.raine.dev"
+]
