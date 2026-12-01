@@ -1,0 +1,41 @@
+name: Daily AI & dev brief
+
+on:
+  schedule:
+    # 06:17 UTC = 07:17 in Paris (winter) / 08:17 (summer)
+    - cron: '17 6 * * *'
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write # to save data/seen.json so stories are never posted twice
+
+concurrency:
+  group: daily-brief
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Post the brief
+        run: npm start
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: Save posted stories
+        run: |
+          git config user.name "sugars-pet[bot]"
+          git config user.email "sugars-pet[bot]@users.noreply.github.com"
+          git add data/seen.json
+          git diff --cached --quiet || (git commit -m "chore: remember today's stories" && git push)

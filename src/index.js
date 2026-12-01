@@ -1,0 +1,111 @@
+import fs from 'node:fs/promises';
+import { FEEDS, CATEGORIES } from './feeds.js';
+import { parseFeed, cleanGoogleNews } from './parse.js';
+import { selectItems } from './select.js';
+import { curateWithClaude } from './claude.js';
+import { buildMessage, postToDiscord } from './discord.js';
+import { envNumber } from './env.js';
+
+const SEEN_PATH = new URL('../data/seen.json', import.meta.url);
+const WEBHOOK = process.env.DISCORD_WEBHOOK_URL?.trim();
+const DRY_RUN_FLAG = process.argv.includes('--dry-run');
+// Without a webhook we only dry-run locally; in CI a missing secret is an error (see main).
+const DRY_RUN = DRY_RUN_FLAG || !WEBHOOK;
+const WINDOW_HOURS = envNumber('WINDOW_HOURS', 30, { min: 1, max: 168 });
+const MAX_ITEMS = envNumber('MAX_ITEMS', 10, { min: 1, max: 25, integer: true });
+const KEEP_SEEN = 1500;
+
+async function loadSeen() {
+  try {
+    return JSON.parse(await fs.readFile(SEEN_PATH, 'utf8'));
+  } catch {
+    return [];
+  }
+}
+
+async function fetchFeed(feed) {
+  const res = await fetch(feed.url, {
+    headers: { 'user-agent': "SugarsPet/1.0 (+https://github.com/Mosugar/sugars-pet)", accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  let items = parseFeed(await res.text(), feed.name);
+  if (feed.url.includes('news.google.com')) items = items.map(cleanGoogleNews);
+  return items;
+}
+
+// Balanced fallback when Claude is not available: round-robin across sections.
+function balance(items, max) {
+  const order = Object.keys(CATEGORIES);
+  const buckets = order.map((c) => items.filter((i) => i.category === c));
+  const out = [];
+  while (out.length < max && buckets.some((b) => b.length)) {
+    for (const b of buckets) if (b.length && out.length < max) out.push(b.shift());
+  }
+  return out;
+}
+
+async function main() {
+  if (!WEBHOOK && process.env.CI && !DRY_RUN_FLAG) {
+    console.error(
+      '✗ DISCORD_WEBHOOK_URL is not set. Add it in GitHub: repo Settings → Secrets and variables → Actions → New repository secret.',
+    );
+    process.exit(1);
+  }
+
+  const results = await Promise.allSettled(FEEDS.map(fetchFeed));
+  const feedResults = [];
+  results.forEach((r, idx) => {
+    const feed = FEEDS[idx];
+    if (r.status === 'fulfilled') {
+      console.log(`✓ ${feed.name}: ${r.value.length} items`);
+      feedResults.push({ feed, items: r.value });
+    } else {
+      console.warn(`✗ ${feed.name}: ${r.reason?.message ?? r.reason}`);
+    }
+  });
+
+  if (!feedResults.length) throw new Error('Every feed failed — check network access.');
+
+  const seen = await loadSeen();
+  const candidates = selectItems(feedResults, { seen, windowHours: WINDOW_HOURS });
+  console.log(`${candidates.length} fresh candidates`);
+  if (!candidates.length) {
+    console.log('Nothing new today — no message sent.');
+    return;
+  }
+
+  let headline = '';
+  let chosen = null;
+  try {
+    const curated = await curateWithClaude(candidates, { maxPicks: MAX_ITEMS });
+    if (curated?.items.length) {
+      chosen = curated.items;
+      headline = curated.headline;
+      console.log(`Claude picked ${chosen.length} stories`);
+    }
+  } catch (err) {
+    console.warn(`Claude curation skipped: ${err.message}`);
+  }
+  chosen ??= balance(candidates, MAX_ITEMS);
+
+  const payload = buildMessage(chosen, { headline });
+
+  if (DRY_RUN) {
+    console.log('\n--- DRY RUN (no webhook set or --dry-run) ---');
+    console.log(JSON.stringify(payload, null, 2));
+    return;
+  }
+
+  await postToDiscord(WEBHOOK, payload);
+  console.log(`Posted ${chosen.length} stories to Discord`);
+
+  // Remember everything we considered, so tomorrow only brings new stories.
+  const updated = [...new Set([...candidates.map((i) => i.key), ...seen])].slice(0, KEEP_SEEN);
+  await fs.writeFile(SEEN_PATH, `${JSON.stringify(updated, null, 2)}\n`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

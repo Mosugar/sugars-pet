@@ -1,0 +1,29 @@
+{
+  "name": "sugars-pet",
+  "version": "1.0.0",
+  "description": "Sugar's Pet 🐾 — a Discord bot that posts a daily AI & dev news brief, curated with Claude.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dry": "node src/index.js --dry-run",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "ai",
+    "news",
+    "rss",
+    "claude",
+    "github-actions"
+  ],
+  "author": "Mohamed Sekkar (Mosugar)",
+  "license": "MIT",
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
+  }
+}
