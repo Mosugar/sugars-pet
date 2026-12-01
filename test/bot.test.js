@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFeed, cleanGoogleNews, stripHtml, parseHackerNews } from '../src/parse.js';
-import { selectItems, matchesKeywords, isSameStory } from '../src/select.js';
-import { buildMessage, shorten } from '../src/discord.js';
+import { selectItems, matchesKeywords, isSameStory, pickTopStory } from '../src/select.js';
+import { buildMessage, shorten, sendBrief } from '../src/discord.js';
+import { buildComponentsMessage, countComponents, textLength, readingMinutes, IS_COMPONENTS_V2 } from '../src/components.js';
+import { findOgImage, fillImages } from '../src/images.js';
 import { curateWithClaude } from '../src/claude.js';
 import { envNumber } from '../src/env.js';
 
@@ -211,4 +213,202 @@ test('HN bodies that are only links are dropped', () => {
   });
   assert.equal(item.summary, '');
   assert.equal(item.hn.points, 709);
+});
+
+// ---- Components V2 layout ----
+
+const v2Items = () => [
+  { title: 'Top model launch', link: 'https://ex.com/top', source: 'OpenAI', category: 'ai', why: 'Cheaper and faster for agents.', date: new Date(recent), image: 'https://ex.com/top.png', hn: { url: 'https://news.ycombinator.com/item?id=7', points: 500, comments: 120 } },
+  { title: 'Dev tool update', link: 'https://ex.com/dev', source: 'GitHub Blog', category: 'dev', why: 'Faster CI.', date: new Date(recent), image: 'https://ex.com/dev.png' },
+  { title: 'Industry news', link: 'https://ex.com/news', source: 'The Verge', category: 'news', summary: 'A story.', date: new Date(recent) },
+  { title: 'Show HN: A thing', link: 'https://ex.com/hn', source: 'Hacker News', category: 'hn', summary: 'should not show', hn: { url: 'https://news.ycombinator.com/item?id=8', points: 321, comments: 45 } },
+];
+const flat = (cs) => cs.flatMap((c) => [c, ...flat(c.components ?? []), ...(c.accessory ? [c.accessory] : [])]);
+const allText = (msg) => flat(msg.components).filter((c) => c.type === 10).map((c) => c.content).join('\n');
+
+test('V2 payload: cover, top story, sections, HN list and footer', () => {
+  const items = v2Items();
+  const msg = buildComponentsMessage(items, { headline: 'Big model day', top: items[0], date: now, sourceCount: 12 });
+  assert.equal(msg.flags, IS_COMPONENTS_V2);
+  assert.equal(msg.flags, 32768);
+  assert.equal(msg.content, undefined);
+  assert.equal(msg.embeds, undefined);
+
+  const [cover, topCard] = msg.components;
+  assert.equal(cover.accent_color, 0xf0b232);
+  assert.match(cover.components[0].content, /^-# Morning brief · Wednesday 2 December\n## Big model day\n4 stories · 2 min read · Top: Top model launch$/);
+
+  assert.match(topCard.components[0].content, /⭐ Top story\n### \[Top model launch\]\(https:\/\/ex\.com\/top\)\nCheaper and faster/);
+  assert.equal(topCard.components[1].type, 12);
+  assert.equal(topCard.components[1].items[0].media.url, 'https://ex.com/top.png');
+  assert.match(topCard.components[2].content, /OpenAI · 🔺 500 on HN · <t:\d+:R>/);
+  assert.deepEqual(topCard.components[3].components.map((b) => [b.style, b.label, b.url]), [
+    [5, 'Read article', 'https://ex.com/top'],
+    [5, 'HN discussion', 'https://news.ycombinator.com/item?id=7'],
+  ]);
+
+  // no AI card: the only AI story is the top story
+  assert.deepEqual(msg.components.filter((c) => c.type === 17).map((c) => c.accent_color), [0xf0b232, 0xa855f7, 0x10b981, 0x3b82f6, 0xf97316]);
+  const devCard = msg.components[2];
+  assert.equal(devCard.components[1].type, 9);
+  assert.deepEqual(devCard.components[1].accessory, { type: 11, media: { url: 'https://ex.com/dev.png' }, description: 'Dev tool update' });
+  assert.match(devCard.components[1].components[0].content, /Faster CI\.\n-# GitHub Blog · <t:\d+:R>/);
+  assert.equal(msg.components[3].components[1].type, 10); // no image: plain text, no thumbnail
+
+  const hnCard = msg.components[4];
+  assert.match(hnCard.components[0].content, /🔥 Trending on Hacker News\n- \[Show HN: A thing\]\(https:\/\/ex\.com\/hn\) · \[🔺 321 · 💬 45\]\(https:\/\/news\.ycombinator\.com\/item\?id=8\)$/);
+  assert.doesNotMatch(allText(msg), /should not show/);
+
+  assert.equal(msg.components.at(-1).content, "-# Sugar's Pet 🐾 · React 🔥 on your favorite · Sources: 12");
+});
+
+test('V2 without buttons puts the links in markdown instead', () => {
+  const items = v2Items();
+  const msg = buildComponentsMessage(items, { top: items[0], date: now, buttons: false });
+  assert.ok(!flat(msg.components).some((c) => c.type === 1 || c.type === 2));
+  assert.match(msg.components[1].components.at(-1).content, /\[Read article\]\(https:\/\/ex\.com\/top\) · \[HN discussion\]\(https:\/\/news\.ycombinator\.com\/item\?id=7\)/);
+});
+
+test('V2 stays inside Discord limits with 40 long stories', () => {
+  const longUrl = (i) => `https://news.google.com/rss/articles/${'X'.repeat(300)}${i}`;
+  const items = Array.from({ length: 40 }, (_, i) => ({
+    title: `Story ${i} `.repeat(30), link: longUrl(i), source: 'Src', summary: 'Long words here. '.repeat(40),
+    why: i % 2 ? 'Why it matters, at length. '.repeat(8) : '', category: ['ai', 'dev', 'news', 'hn'][i % 4],
+    date: new Date(recent), image: `https://ex.com/${i}.png`, hn: { url: `https://news.ycombinator.com/item?id=${i}`, points: i, comments: i },
+  }));
+  const msg = buildComponentsMessage(items, { headline: 'H'.repeat(400), top: items[0], date: now });
+  assert.ok(countComponents(msg.components) <= 40, `${countComponents(msg.components)} components`);
+  assert.ok(textLength(msg.components) <= 4000, `${textLength(msg.components)} chars`);
+  for (const c of flat(msg.components)) {
+    if (c.type === 2) assert.ok(c.label.length <= 80 && c.url.length <= 512);
+    if (c.type === 9) assert.ok(c.components.length <= 3);
+  }
+
+  const shown = 1 + (allText(msg).match(/^\*\*\[/gm) ?? []).length + (allText(msg).match(/^- \[/gm) ?? []).length;
+  assert.ok(shown < 40);
+  assert.match(msg.components[0].components[0].content, new RegExp(`\\n${shown} stories · ${readingMinutes(shown)} min read`));
+});
+
+test('reading time is about 20 seconds per story, rounded up', () => {
+  assert.equal(readingMinutes(1), 1);
+  assert.equal(readingMinutes(3), 1);
+  assert.equal(readingMinutes(4), 2);
+  assert.equal(readingMinutes(10), 4);
+});
+
+test('top story: Claude first pick, else most HN points, else newest AI item', () => {
+  const ai1 = { title: 'old ai', category: 'ai', date: new Date('2026-12-01T01:00:00Z') };
+  const ai2 = { title: 'new ai', category: 'ai', date: new Date('2026-12-01T05:00:00Z') };
+  const hn1 = { title: 'hn small', category: 'hn', hn: { points: 200 } };
+  const hn2 = { title: 'hn big', category: 'news', hn: { points: 900 } };
+  assert.equal(pickTopStory([ai1, hn1, hn2], { curated: true }), ai1);
+  assert.equal(pickTopStory([ai1, hn1, hn2]), hn2);
+  assert.equal(pickTopStory([ai1, ai2]), ai2);
+  assert.equal(pickTopStory([]), null);
+});
+
+// ---- Sending with fallback ----
+
+function mockFetch(t, statuses) {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    calls.push({ url: String(url), body: JSON.parse(init.body) });
+    const status = statuses[calls.length - 1];
+    return { ok: status < 300, status, text: async () => 'nope', json: async () => ({}) };
+  });
+  return calls;
+}
+
+const sendInputs = () => {
+  const items = v2Items();
+  const opts = { top: items[0], date: now };
+  return {
+    v2: buildComponentsMessage(items, opts),
+    v2Links: buildComponentsMessage(items, { ...opts, buttons: false }),
+    legacy: buildMessage(items, { date: now }),
+  };
+};
+
+test('sendBrief posts V2 with ?with_components=true when Discord accepts it', async (t) => {
+  const calls = mockFetch(t, [204]);
+  assert.equal(await sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs()), 'components');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://discord.com/api/webhooks/1/abc?with_components=true');
+  assert.equal(calls[0].body.flags, 32768);
+});
+
+test('sendBrief falls back to V2 without buttons, then to embeds', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const calls = mockFetch(t, [400, 400, 204]);
+  assert.equal(await sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs()), 'embeds');
+  assert.equal(calls.length, 3);
+  assert.ok(flat(calls[0].body.components).some((c) => c.type === 1));
+  assert.ok(!flat(calls[1].body.components).some((c) => c.type === 1));
+  assert.equal(calls[2].url, 'https://discord.com/api/webhooks/1/abc');
+  assert.ok(calls[2].body.embeds.length > 0);
+  assert.equal(calls[2].body.flags, undefined);
+});
+
+test('sendBrief does not fall back when the webhook itself is broken', async (t) => {
+  const calls = mockFetch(t, [404]);
+  await assert.rejects(sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs()), /404/);
+  assert.equal(calls.length, 1);
+});
+
+// ---- Images ----
+
+const imageFeed = (inner) => `<rss xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><item><title>T</title><link>https://ex.com/t</link>${inner}</item></channel></rss>`;
+
+test('images come from media:content, media:thumbnail, enclosure or the first <img>', () => {
+  const img = (inner) => parseFeed(imageFeed(inner), 'S')[0].image;
+  assert.equal(img('<media:content url="https://ex.com/m.jpg" medium="image"/>'), 'https://ex.com/m.jpg');
+  assert.equal(img('<media:content url="https://ex.com/v.mp4" type="video/mp4"/><media:thumbnail url="https://ex.com/th.jpg"/>'), 'https://ex.com/th.jpg');
+  assert.equal(img('<enclosure url="https://ex.com/e.webp" type="image/webp" length="0"/>'), 'https://ex.com/e.webp');
+  assert.equal(
+    img('<content:encoded><![CDATA[<img src="https://ex.com/pixel.gif" width="1" height="1"><p>x</p><img src="https://ex.com/a.jpg?quality=90&#038;w=1">]]></content:encoded>'),
+    'https://ex.com/a.jpg?quality=90&w=1',
+  );
+  assert.equal(img('<media:content url="http://ex.com/insecure.jpg" medium="image"/>'), undefined);
+  assert.equal(img(''), undefined);
+
+  const atom = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>A</title><link href="https://ex.com/a"/><link rel="enclosure" type="image/png" href="https://ex.com/a.png"/></entry></feed>`;
+  assert.equal(parseFeed(atom, 'S')[0].image, 'https://ex.com/a.png');
+});
+
+test('og:image is found in any attribute order, resolved, and must be https', () => {
+  assert.equal(findOgImage('<meta content="https://ex.com/og.png" property="og:image">', 'https://ex.com/p'), 'https://ex.com/og.png');
+  assert.equal(findOgImage('<meta property="og:image" content="/img/og.png?a=1&amp;b=2" />', 'https://ex.com/p'), 'https://ex.com/img/og.png?a=1&b=2');
+  assert.equal(findOgImage('<meta name="twitter:image" content="https://ex.com/tw.png">', 'https://ex.com/p'), 'https://ex.com/tw.png');
+  assert.equal(findOgImage('<meta property="og:image" content="http://ex.com/og.png">', 'https://ex.com/p'), null);
+  assert.equal(findOgImage('<p>no meta</p>', 'https://ex.com/p'), null);
+});
+
+test('fillImages: top story first, at most 5 fetches, never throws', async (t) => {
+  const fetched = [];
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    fetched.push(url);
+    if (url.includes('broken')) throw new Error('network down');
+    return { ok: true, url, headers: new Headers({ 'content-type': 'text/html' }), text: async () => `<meta property="og:image" content="${url}.png">` };
+  });
+  const items = [
+    { link: 'https://ex.com/has', image: 'https://ex.com/has.png', category: 'ai' },
+    { link: 'https://news.google.com/rss/articles/x', category: 'ai' },
+    { link: 'https://ex.com/broken', category: 'ai' },
+    ...Array.from({ length: 6 }, (_, i) => ({ link: `https://ex.com/${i}`, category: 'dev' })),
+    { link: 'https://ex.com/hn-only', category: 'hn' },
+    { link: 'https://ex.com/top', category: 'news' },
+  ];
+  const top = items.at(-1);
+  await fillImages(items, { top });
+  assert.equal(fetched.length, 5);
+  assert.equal(fetched[0], 'https://ex.com/top');
+  assert.ok(!fetched.some((u) => u.includes('google') || u.includes('hn-only') || u.endsWith('/has')));
+  assert.equal(top.image, 'https://ex.com/top.png');
+  assert.equal(items[2].image, undefined);
+  assert.equal(items[3].image, 'https://ex.com/0.png');
+});
+
+test('Google News summaries that only repeat the title are dropped', () => {
+  const it = cleanGoogleNews({ title: 'Claude update - The Verge', summary: 'Claude update The Verge', source: 'G' });
+  assert.equal(it.summary, '');
 });

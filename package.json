@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dry": "node src/index.js --dry-run",
+    "preview": "node src/index.js --dry-run --preview",
     "test": "node --test"
   },
   "engines": {

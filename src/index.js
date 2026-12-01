@@ -1,16 +1,20 @@
 import fs from 'node:fs/promises';
 import { FEEDS, CATEGORIES } from './feeds.js';
 import { parseFeed, cleanGoogleNews, parseHackerNews } from './parse.js';
-import { selectItems } from './select.js';
+import { selectItems, pickTopStory } from './select.js';
 import { curateWithClaude } from './claude.js';
-import { buildMessage, postToDiscord } from './discord.js';
+import { buildMessage, sendBrief } from './discord.js';
+import { buildComponentsMessage, countComponents, textLength } from './components.js';
+import { fillImages } from './images.js';
 import { envNumber } from './env.js';
 
 const SEEN_PATH = new URL('../data/seen.json', import.meta.url);
+const PREVIEW_PATH = new URL('../preview.json', import.meta.url);
 const WEBHOOK = process.env.DISCORD_WEBHOOK_URL?.trim();
 const DRY_RUN_FLAG = process.argv.includes('--dry-run');
 // Without a webhook we only dry-run locally; in CI a missing secret is an error (see main).
 const DRY_RUN = DRY_RUN_FLAG || !WEBHOOK;
+const PREVIEW = process.argv.includes('--preview');
 const WINDOW_HOURS = envNumber('WINDOW_HOURS', 30, { min: 1, max: 168 });
 const MAX_ITEMS = envNumber('MAX_ITEMS', 10, { min: 1, max: 25, integer: true });
 const KEEP_SEEN = 1500;
@@ -78,11 +82,13 @@ async function main() {
 
   let headline = '';
   let chosen = null;
+  let curated = false;
   try {
-    const curated = await curateWithClaude(candidates, { maxPicks: MAX_ITEMS });
-    if (curated?.items.length) {
-      chosen = curated.items;
-      headline = curated.headline;
+    const picks = await curateWithClaude(candidates, { maxPicks: MAX_ITEMS });
+    if (picks?.items.length) {
+      chosen = picks.items;
+      headline = picks.headline;
+      curated = true;
       console.log(`Claude picked ${chosen.length} stories`);
     }
   } catch (err) {
@@ -90,16 +96,29 @@ async function main() {
   }
   chosen ??= balance(candidates, MAX_ITEMS);
 
-  const payload = buildMessage(chosen, { headline });
+  const top = pickTopStory(chosen, { curated });
+  await fillImages(chosen, { top });
+  console.log(`Top story: ${top.title} · images: ${chosen.filter((i) => i.image).length}/${chosen.length}`);
+
+  const options = { headline, top, sourceCount: feedResults.length };
+  const v2 = buildComponentsMessage(chosen, options);
+  const v2Links = buildComponentsMessage(chosen, { ...options, buttons: false });
+  const legacy = buildMessage(chosen, { headline });
 
   if (DRY_RUN) {
-    console.log('\n--- DRY RUN (no webhook set or --dry-run) ---');
-    console.log(JSON.stringify(payload, null, 2));
+    const size = `${countComponents(v2.components)} components, ${textLength(v2.components)} text chars`;
+    if (PREVIEW) {
+      await fs.writeFile(PREVIEW_PATH, `${JSON.stringify(v2, null, 2)}\n`);
+      console.log(`\nPreview written to preview.json (${size}). Nothing was posted.`);
+    } else {
+      console.log(`\n--- DRY RUN (no webhook set or --dry-run) · ${size} ---`);
+      console.log(JSON.stringify(v2, null, 2));
+    }
     return;
   }
 
-  await postToDiscord(WEBHOOK, payload);
-  console.log(`Posted ${chosen.length} stories to Discord`);
+  const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy });
+  console.log(`Posted ${chosen.length} stories to Discord as ${format}`);
 
   // Remember everything we considered, so tomorrow only brings new stories.
   const keys = candidates.flatMap((i) => [i.key, ...(i.aliases ?? [])]);

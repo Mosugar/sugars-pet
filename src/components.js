@@ -1,0 +1,164 @@
+// Discord Components V2 layout for the brief:
+// cover card → top story card → one card per section → HN list → footer.
+import { CATEGORIES } from './feeds.js';
+import { shorten, escapeMd, safeUrl } from './discord.js';
+
+export const IS_COMPONENTS_V2 = 1 << 15;
+
+// Discord limits for a V2 message. Nested components count toward the 40.
+export const LIMITS = { components: 40, text: 4000, buttonLabel: 80, buttonUrl: 512 };
+
+const TYPE = { ACTION_ROW: 1, BUTTON: 2, SECTION: 9, TEXT: 10, THUMBNAIL: 11, MEDIA_GALLERY: 12, CONTAINER: 17 };
+const LINK_BUTTON = 5;
+const COVER_COLOR = 0xf0b232;
+const TOP_COLOR = 0xa855f7;
+
+const text = (content) => ({ type: TYPE.TEXT, content });
+const relativeTime = (date) => (date ? `<t:${Math.floor(date.getTime() / 1000)}:R>` : '');
+const stories = (n) => `${n} ${n === 1 ? 'story' : 'stories'}`;
+
+// About 20 seconds per story, rounded up to the next minute.
+export const readingMinutes = (stories) => Math.max(1, Math.ceil((stories * 20) / 60));
+
+export function countComponents(components) {
+  return components.reduce(
+    (n, c) => n + 1 + countComponents(c.components ?? []) + (c.accessory ? countComponents([c.accessory]) : 0),
+    0,
+  );
+}
+
+export function textLength(components) {
+  return components.reduce(
+    (n, c) => n + (c.type === TYPE.TEXT ? c.content.length : 0) + textLength(c.components ?? []),
+    0,
+  );
+}
+
+function metaLine(item) {
+  const hn = item.hn && `🔺 ${item.hn.points} on HN`;
+  return [escapeMd(item.source), hn, relativeTime(item.date)].filter(Boolean).join(' · ');
+}
+
+function blurb(item, max) {
+  const s = item.why || shorten(item.summary || '', max, { sentence: true });
+  return s ? escapeMd(s) : '';
+}
+
+function storyText(item) {
+  return [`**[${escapeMd(shorten(item.title, 120))}](${safeUrl(item.link)})**`, blurb(item, 140), `-# ${metaLine(item)}`]
+    .filter(Boolean)
+    .join('\n');
+}
+
+function hnLine(item) {
+  const title = `[${escapeMd(shorten(item.title, 90))}](${safeUrl(item.link)})`;
+  if (!item.hn) return `- ${title}`;
+  return `- ${title} · [🔺 ${item.hn.points} · 💬 ${item.hn.comments}](${safeUrl(item.hn.url)})`;
+}
+
+function topStoryCard(top, { buttons }) {
+  const links = [
+    { label: 'Read article', url: top.link },
+    top.hn && { label: 'HN discussion', url: top.hn.url },
+  ].filter(Boolean);
+  const asButtons = buttons ? links.filter((l) => l.url.length <= LIMITS.buttonUrl) : [];
+  const asMarkdown = links.filter((l) => !asButtons.includes(l));
+
+  const why = blurb(top, 200);
+  const meta = [metaLine(top), ...asMarkdown.map((l) => `[${l.label}](${safeUrl(l.url)})`)].join(' · ');
+  const parts = [text(`-# ⭐ Top story\n### [${escapeMd(shorten(top.title, 150))}](${safeUrl(top.link)})${why ? `\n${why}` : ''}`)];
+  if (top.image) parts.push({ type: TYPE.MEDIA_GALLERY, items: [{ media: { url: top.image }, description: shorten(top.title, 200) }] });
+  parts.push(text(`-# ${meta}`));
+  if (asButtons.length) {
+    parts.push({
+      type: TYPE.ACTION_ROW,
+      components: asButtons.map((l) => ({ type: TYPE.BUTTON, style: LINK_BUTTON, label: l.label.slice(0, LIMITS.buttonLabel), url: l.url })),
+    });
+  }
+  return { type: TYPE.CONTAINER, accent_color: TOP_COLOR, components: parts };
+}
+
+/**
+ * Build the V2 payload. Stories are added in layout order while they fit in
+ * Discord's component and text budgets; a story that does not fit with its
+ * thumbnail is tried without it, then skipped.
+ */
+export function buildComponentsMessage(
+  items,
+  { headline = '', top = items[0], date = new Date(), sourceCount = new Set(items.map((i) => i.source)).size, buttons = true } = {},
+) {
+  const day = date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+  const cover = (n) =>
+    [
+      `-# Morning brief · ${day}`,
+      `## ${escapeMd(shorten(headline || 'Today in AI & dev', 150))}`,
+      `${stories(n)} · ${readingMinutes(n)} min read${top ? ` · Top: ${escapeMd(shorten(top.title, 50))}` : ''}`,
+    ].join('\n');
+  const footer = text(`-# Sugar's Pet 🐾 · React 🔥 on your favorite · Sources: ${sourceCount}`);
+
+  let components = 0;
+  let chars = 0;
+  const fits = (c, t) => components + c <= LIMITS.components && chars + t <= LIMITS.text;
+  const spend = (c, t) => {
+    components += c;
+    chars += t;
+  };
+
+  // Fixed parts. The cover is reserved at its longest (the story count only shrinks).
+  spend(2, cover(items.length).length);
+  spend(1, footer.content.length);
+  const body = [];
+  let shown = 0;
+  if (top) {
+    const card = topStoryCard(top, { buttons });
+    spend(countComponents([card]), textLength([card]));
+    body.push(card);
+    shown++;
+  }
+  const rest = items.filter((i) => i !== top);
+
+  for (const [key, cat] of Object.entries(CATEGORIES)) {
+    if (key === 'hn') continue;
+    const header = text(`### ${cat.title}`);
+    const parts = [];
+    for (const item of rest.filter((i) => i.category === key)) {
+      const content = storyText(item);
+      const overhead = parts.length ? [0, 0] : [2, header.content.length]; // container + header
+      let part = null;
+      if (item.image && fits(3 + overhead[0], content.length + overhead[1])) {
+        part = {
+          type: TYPE.SECTION,
+          components: [text(content)],
+          accessory: { type: TYPE.THUMBNAIL, media: { url: item.image }, description: shorten(item.title, 200) },
+        };
+      } else if (fits(1 + overhead[0], content.length + overhead[1])) {
+        part = text(content);
+      }
+      if (!part) continue;
+      spend(countComponents([part]) + overhead[0], content.length + overhead[1]);
+      parts.push(part);
+      shown++;
+    }
+    if (parts.length) body.push({ type: TYPE.CONTAINER, accent_color: cat.color, components: [header, ...parts] });
+  }
+
+  let hnList = `### ${CATEGORIES.hn.title}`;
+  let hnCount = 0;
+  for (const item of rest.filter((i) => i.category === 'hn')) {
+    const next = `${hnList}\n${hnLine(item)}`;
+    const [c, t] = hnCount ? [0, next.length - hnList.length] : [2, next.length];
+    if (!fits(c, t)) continue;
+    spend(c, t);
+    hnList = next;
+    hnCount++;
+  }
+  if (hnCount) body.push({ type: TYPE.CONTAINER, accent_color: CATEGORIES.hn.color, components: [text(hnList)] });
+  shown += hnCount;
+
+  return {
+    username: "Sugar's Pet",
+    flags: IS_COMPONENTS_V2,
+    components: [{ type: TYPE.CONTAINER, accent_color: COVER_COLOR, components: [text(cover(shown))] }, ...body, footer],
+    allowed_mentions: { parse: [] },
+  };
+}

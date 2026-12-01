@@ -5,15 +5,20 @@ A small Discord bot that posts a **daily AI & software-dev news brief** to a cha
 It reads a dozen trusted sources (OpenAI, Google DeepMind, Hugging Face, Anthropic/Claude news, GitHub, Simon Willison, Vercel, Cloudflare, The Verge, TechCrunch, Hacker News), keeps only fresh and relevant stories, and, when a Claude API key is set, asks Claude to pick the most useful ones for developers and explain **why each one matters** in a single sentence.
 
 ```
-☀️ AI & dev brief — Wednesday 2 December
-> Headline of the day written by Claude
+┃ Morning brief · Wednesday 2 December
+┃ ## Headline of the day written by Claude
+┃ 10 stories · 4 min read · Top: New model X
 
-🧠 AI labs & models
-  New model X — why it matters to a developer — OpenAI
-🛠️ Dev & tools
-  ...
-📰 Tech news
-🔥 Trending on Hacker News
+┃ ⭐ Top story — title, why it matters, large image
+┃ OpenAI · 🔺 640 on HN · 2 hours ago   [Read article] [HN discussion]
+
+┃ 🧠 AI labs & models / 🛠️ Dev & tools / 📰 Tech news
+┃ Title — why it matters — source · time            [thumbnail]
+
+┃ 🔥 Trending on Hacker News
+┃ - Title · 🔺 709 · 💬 313
+
+Sugar's Pet 🐾 · React 🔥 on your favorite · Sources: 12
 ```
 
 ## How it works
@@ -23,7 +28,8 @@ It reads a dozen trusted sources (OpenAI, Google DeepMind, Hugging Face, Anthrop
 | Fetch all feeds in parallel (RSS 2.0, Atom, RDF) | `src/index.js`, `src/parse.js` |
 | Keep stories from the last 30 h, skip anything already posted, filter Hacker News by keywords, drop duplicate stories | `src/select.js` |
 | Optional: Claude picks the top 10 and writes a "why it matters" line | `src/claude.js` |
-| Build Discord embeds (one per section, within Discord limits) and post through a webhook | `src/discord.js` |
+| Pick the top story, find images (feed first, then up to 5 `og:image` lookups) | `src/select.js`, `src/images.js` |
+| Build a Components V2 message (cards, thumbnails, buttons) within Discord limits and post it through the webhook; if Discord rejects it, retry without buttons, then with classic embeds | `src/components.js`, `src/discord.js` |
 | Remember posted links in `data/seen.json` (committed by the workflow) | `.github/workflows/daily-brief.yml` |
 
 No server to host: **GitHub Actions** runs it every day at 07:17 Paris time. If a feed is down, the others still go out. If Claude is unavailable, the bot falls back to a balanced pick from each section.
@@ -43,6 +49,7 @@ No server to host: **GitHub Actions** runs it every day at 07:17 Paris time. If 
 npm install
 npm test          # unit tests (parsing, selection, Discord limits)
 npm run dry       # prints the message instead of posting it
+npm run preview   # writes the message to preview.json instead of posting it
 DISCORD_WEBHOOK_URL=... npm start
 ```
 

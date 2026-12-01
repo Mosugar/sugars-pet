@@ -59,6 +59,45 @@ function toDate(...candidates) {
   return null;
 }
 
+const IMAGE_EXT = /\.(?:jpe?g|png|gif|webp|avif)(?:[?#]|$)/i;
+const isImageType = (t) => typeof t === 'string' && t.startsWith('image/');
+const httpsOnly = (url) => {
+  const s = decodeEntities(text(url)).trim();
+  return /^https:\/\//i.test(s) ? s : '';
+};
+
+// First <img> in an HTML fragment, skipping 1×1 tracking pixels.
+function firstImgSrc(html) {
+  for (const tag of html.match(/<img\b[^>]*>/gi) ?? []) {
+    if (/\b(?:width|height)\s*=\s*["']?1["'\s/>]/i.test(tag)) continue;
+    const src = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
+    if (src) return src;
+  }
+  return '';
+}
+
+// Image for an item, from (in order) media:content, media:thumbnail, an image
+// enclosure, or the first <img> in the content. Only https URLs are kept.
+export function feedImage(item) {
+  const media = [
+    ...asArray(item['media:content']),
+    ...asArray(item['media:group']).flatMap((g) => asArray(g?.['media:content'])),
+  ].filter((m) => m?.['@_url']);
+  const mediaImage = media.find(
+    (m) => m['@_medium'] === 'image' || isImageType(m['@_type']) || (!m['@_medium'] && !m['@_type'] && IMAGE_EXT.test(m['@_url'])),
+  );
+  const thumbnail = [...asArray(item['media:thumbnail']), ...media.flatMap((m) => asArray(m['media:thumbnail']))].find((t) => t?.['@_url']);
+  const enclosure = asArray(item.enclosure).find((e) => isImageType(e?.['@_type']));
+  const atomEnclosure = asArray(item.link).find((l) => typeof l === 'object' && l['@_rel'] === 'enclosure' && isImageType(l['@_type']));
+  const html = [item['content:encoded'], item.content, item.description, item.summary].map(text).join(' ');
+
+  for (const candidate of [mediaImage?.['@_url'], thumbnail?.['@_url'], enclosure?.['@_url'], atomEnclosure?.['@_href'], firstImgSrc(html)]) {
+    const url = candidate && httpsOnly(candidate);
+    if (url) return url;
+  }
+  return undefined;
+}
+
 // Parse RSS 2.0 or Atom into a flat list of items.
 export function parseFeed(xml, source) {
   const doc = parser.parse(xml);
@@ -69,6 +108,7 @@ export function parseFeed(xml, source) {
       link: text(item.link) || text(item.guid),
       date: toDate(item.pubDate, item['dc:date'], item.published),
       summary: cleanSummary(stripHtml(item.description ?? item['content:encoded'])),
+      image: feedImage(item),
       source,
     }));
   }
@@ -79,6 +119,7 @@ export function parseFeed(xml, source) {
       link: atomLink(entry.link),
       date: toDate(entry.published, entry.updated),
       summary: cleanSummary(stripHtml(entry.summary ?? entry.content)),
+      image: feedImage(entry),
       source,
     }));
   }
@@ -89,6 +130,7 @@ export function parseFeed(xml, source) {
       link: text(item.link),
       date: toDate(item['dc:date']),
       summary: cleanSummary(stripHtml(item.description)),
+      image: feedImage(item),
       source,
     }));
   }
@@ -96,11 +138,14 @@ export function parseFeed(xml, source) {
   throw new Error('Unknown feed format');
 }
 
-// Google News titles end with " - Publisher"; move that into the source.
+// Google News titles end with " - Publisher"; move that into the source. Its
+// summary is just the title and publisher again, so drop it in that case.
 export function cleanGoogleNews(item) {
   const m = item.title.match(/^(.*) - ([^-]{2,60})$/);
   if (!m) return item;
-  return { ...item, title: m[1].trim(), source: m[2].trim() };
+  const title = m[1].trim();
+  const summary = item.summary?.startsWith(title) ? '' : item.summary;
+  return { ...item, title, source: m[2].trim(), summary };
 }
 
 // hnrss appends "Article URL: … Comments URL: … Points: N # Comments: N" to every

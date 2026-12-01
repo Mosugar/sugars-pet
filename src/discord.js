@@ -20,9 +20,9 @@ export function shorten(s, n, { sentence = false } = {}) {
   return `${(space > 0 ? head.slice(0, space) : head).replace(/[\s,;:–-]+$/, '')}…`;
 }
 
-const escapeMd = (s) => s.replace(/([\[\]*_`~|])/g, '\\$1');
+export const escapeMd = (s) => s.replace(/([\[\]*_`~|])/g, '\\$1');
 // Parentheses in a URL would close the markdown link early.
-const safeUrl = (url) => url.replace(/\(/g, '%28').replace(/\)/g, '%29');
+export const safeUrl = (url) => url.replace(/\(/g, '%28').replace(/\)/g, '%29');
 const footerText = (n) => `Sugar's Pet 🐾 · ${n} ${n === 1 ? 'story' : 'stories'}`;
 
 function line(item) {
@@ -85,5 +85,39 @@ export async function postToDiscord(webhookUrl, payload, attempt = 1) {
     await new Promise((r) => setTimeout(r, Math.ceil((body.retry_after ?? 2) * 1000)));
     return postToDiscord(webhookUrl, payload, attempt + 1);
   }
-  if (!res.ok) throw new Error(`Discord webhook ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) {
+    const err = new Error(`Discord webhook ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    err.status = res.status;
+    throw err;
+  }
+}
+
+// A 4xx that means "this payload is invalid", as opposed to a broken webhook
+// (401/403/404) or rate limiting (429), where another format would not help.
+const isPayloadRejection = (err) => err.status >= 400 && err.status < 500 && ![401, 403, 404, 429].includes(err.status);
+
+/**
+ * Post the brief, trying Components V2 first, then V2 with markdown links instead
+ * of buttons, then the classic embeds, so a brief is never lost because Discord
+ * rejected a layout. Returns the name of the format that was accepted.
+ */
+export async function sendBrief(webhookUrl, { v2, v2Links, legacy }) {
+  const componentsUrl = new URL(webhookUrl);
+  componentsUrl.searchParams.set('with_components', 'true');
+
+  const attempts = [
+    ['components', componentsUrl.href, v2],
+    ['components without buttons', componentsUrl.href, JSON.stringify(v2Links) === JSON.stringify(v2) ? null : v2Links],
+    ['embeds', webhookUrl, legacy],
+  ].filter(([, , payload]) => payload);
+
+  for (const [i, [format, url, payload]] of attempts.entries()) {
+    try {
+      await postToDiscord(url, payload);
+      return format;
+    } catch (err) {
+      if (i === attempts.length - 1 || !isPayloadRejection(err)) throw err;
+      console.warn(`Discord rejected the ${format} layout (${err.message}); trying ${attempts[i + 1][0]}`);
+    }
+  }
 }

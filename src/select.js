@@ -73,6 +73,18 @@ function mergeDuplicates(entries) {
 }
 
 /**
+ * The story to feature: Claude's first pick when Claude curated the list,
+ * otherwise the HN story with the most points, otherwise the newest AI-labs item.
+ */
+export function pickTopStory(items, { curated = false } = {}) {
+  if (!items.length) return null;
+  if (curated) return items[0];
+  const mostPoints = items.filter((i) => i.hn).sort((a, b) => b.hn.points - a.hn.points)[0];
+  const newestAi = items.filter((i) => i.category === 'ai').sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))[0];
+  return mostPoints ?? newestAi ?? items[0];
+}
+
+/**
  * Keep fresh, unseen, relevant items, merge cross-source duplicates, then
  * respect each feed's maxItems (sorted by date, or by HN points with sort: 'points').
  * Items without a date are accepted only if never seen before.
