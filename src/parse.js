@@ -38,6 +38,11 @@ export function stripHtml(html) {
   return decodeEntities(stripped).replace(/\s+/g, ' ').trim();
 }
 
+// Drop WordPress' "The post X appeared first on Y." footer.
+export function cleanSummary(summary) {
+  return summary.replace(/\s*\bThe post\b[\s\S]*?\bappeared first on\b[\s\S]*$/i, '').trim();
+}
+
 function atomLink(link) {
   const links = asArray(link);
   const alt = links.find((l) => typeof l === 'object' && (!l['@_rel'] || l['@_rel'] === 'alternate'));
@@ -63,7 +68,7 @@ export function parseFeed(xml, source) {
       title: stripHtml(item.title),
       link: text(item.link) || text(item.guid),
       date: toDate(item.pubDate, item['dc:date'], item.published),
-      summary: stripHtml(item.description ?? item['content:encoded']),
+      summary: cleanSummary(stripHtml(item.description ?? item['content:encoded'])),
       source,
     }));
   }
@@ -73,7 +78,7 @@ export function parseFeed(xml, source) {
       title: stripHtml(entry.title),
       link: atomLink(entry.link),
       date: toDate(entry.published, entry.updated),
-      summary: stripHtml(entry.summary ?? entry.content),
+      summary: cleanSummary(stripHtml(entry.summary ?? entry.content)),
       source,
     }));
   }
@@ -83,7 +88,7 @@ export function parseFeed(xml, source) {
       title: stripHtml(item.title),
       link: text(item.link),
       date: toDate(item['dc:date']),
-      summary: stripHtml(item.description),
+      summary: cleanSummary(stripHtml(item.description)),
       source,
     }));
   }
@@ -96,4 +101,22 @@ export function cleanGoogleNews(item) {
   const m = item.title.match(/^(.*) - ([^-]{2,60})$/);
   if (!m) return item;
   return { ...item, title: m[1].trim(), source: m[2].trim() };
+}
+
+// hnrss appends "Article URL: … Comments URL: … Points: N # Comments: N" to every
+// description; turn it into data and keep only the real text (for Ask/Show HN posts).
+const HN_FOOTER = /(?:Article URL:\s*(\S+)\s*)?Comments URL:\s*(\S+)\s*Points:\s*(\d+)\s*# Comments:\s*(\d+)\s*$/;
+
+export function parseHackerNews(item) {
+  const m = item.summary.match(HN_FOOTER);
+  if (!m) return item;
+  const [, articleUrl, url, points, comments] = m;
+  const body = item.summary.slice(0, m.index).trim();
+  const onlyLinks = !body.replace(/https?:\/\/\S+|[\s,.…]/g, '');
+  return {
+    ...item,
+    link: articleUrl || item.link,
+    summary: onlyLinks ? '' : body,
+    hn: { url, points: Number(points), comments: Number(comments) },
+  };
 }

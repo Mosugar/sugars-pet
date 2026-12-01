@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFeed, cleanGoogleNews, stripHtml } from '../src/parse.js';
-import { selectItems, matchesKeywords } from '../src/select.js';
-import { buildMessage } from '../src/discord.js';
+import { parseFeed, cleanGoogleNews, stripHtml, parseHackerNews } from '../src/parse.js';
+import { selectItems, matchesKeywords, isSameStory } from '../src/select.js';
+import { buildMessage, shorten } from '../src/discord.js';
 import { curateWithClaude } from '../src/claude.js';
 import { envNumber } from '../src/env.js';
 
@@ -124,4 +124,91 @@ test('invalid WINDOW_HOURS falls back to the default', (t) => {
     if (prev === undefined) delete process.env.WINDOW_HOURS;
     else process.env.WINDOW_HOURS = prev;
   }
+});
+
+const HN_RSS = `<?xml version="1.0"?><rss version="2.0"><channel><title>HN</title>
+<item><title>Low points story</title><description><![CDATA[
+<p>Article URL: <a href="https://ex.com/low">https://ex.com/low</a></p>
+<p>Comments URL: <a href="https://news.ycombinator.com/item?id=1">https://news.ycombinator.com/item?id=1</a></p>
+<p>Points: 153</p>
+<p># Comments: 53</p>
+]]></description><pubDate>${recent}</pubDate><link>https://ex.com/low</link></item>
+<item><title>Ask HN: High points question</title><description><![CDATA[
+<p>What tools do you use?</p>
+<hr>
+<p>Comments URL: <a href="https://news.ycombinator.com/item?id=2">https://news.ycombinator.com/item?id=2</a></p>
+<p>Points: 709</p>
+<p># Comments: 313</p>
+]]></description><pubDate>${recent}</pubDate><link>https://news.ycombinator.com/item?id=2</link></item>
+</channel></rss>`;
+
+const hnFeed = { name: 'Hacker News', category: 'hn', maxItems: 4, sort: 'points' };
+const newsFeed = { name: 'The Verge', category: 'news', maxItems: 2 };
+const hnItems = () => parseFeed(HN_RSS, 'Hacker News').map(parseHackerNews);
+
+test('Hacker News descriptions become points, comments and a discussion link', () => {
+  const [link, ask] = hnItems();
+  assert.deepEqual(link.hn, { url: 'https://news.ycombinator.com/item?id=1', points: 153, comments: 53 });
+  assert.equal(link.link, 'https://ex.com/low');
+  assert.equal(link.summary, '');
+  assert.equal(ask.summary, 'What tools do you use?');
+
+  const msg = buildMessage([{ ...link, category: 'hn' }], { date: now });
+  const desc = msg.embeds[0].description;
+  assert.match(desc, /🔺 153 points · 53 comments · \[discussion\]\(https:\/\/news\.ycombinator\.com\/item\?id=1\)/);
+  assert.doesNotMatch(desc, /Article URL|Comments URL/);
+});
+
+test('Hacker News items are sorted by points', () => {
+  const picked = selectItems([{ feed: hnFeed, items: hnItems() }], { seen: [], now });
+  assert.deepEqual(picked.map((i) => i.hn.points), [709, 153]);
+});
+
+test('same article URL on HN and another source keeps the other source with HN points', () => {
+  const verge = { title: 'A low points story, reported', link: 'https://ex.com/low?utm_source=rss', date: new Date(recent), summary: '', source: 'The Verge' };
+  const picked = selectItems([{ feed: hnFeed, items: hnItems() }, { feed: newsFeed, items: [verge] }], { seen: [], now });
+  const story = picked.find((i) => i.key === 'https://ex.com/low');
+  assert.equal(picked.filter((i) => i.key === 'https://ex.com/low').length, 1);
+  assert.equal(story.source, 'The Verge');
+  assert.equal(story.category, 'news');
+  assert.equal(story.hn.points, 153);
+});
+
+test('similar titles are merged and the dropped link is remembered', () => {
+  const hn = { title: 'ty 1.0', link: 'https://github.com/astral-sh/ty', date: new Date(recent), summary: '', source: 'Hacker News', hn: { url: 'https://news.ycombinator.com/item?id=3', points: 420, comments: 99 } };
+  const blog = { title: 'Ty 1.0: Fast Python type checker', link: 'https://astral.sh/blog/ty-1', date: new Date(recent), summary: '', source: 'Astral' };
+  const picked = selectItems([{ feed: hnFeed, items: [hn] }, { feed: { ...newsFeed, name: 'Astral' }, items: [blog] }], { seen: [], now });
+  assert.equal(picked.length, 1);
+  assert.equal(picked[0].source, 'Astral');
+  assert.equal(picked[0].hn.points, 420);
+  assert.deepEqual(picked[0].aliases, ['https://github.com/astral-sh/ty']);
+});
+
+test('different stories with a shared word are not merged', () => {
+  assert.ok(!isSameStory({ key: 'a', title: 'GPT-5 released' }, { key: 'b', title: 'GPT-5 pricing changes' }));
+  assert.ok(!isSameStory({ key: 'a', title: 'OpenAI' }, { key: 'b', title: 'OpenAI ships agents' }));
+});
+
+test('WordPress "appeared first on" boilerplate is removed', () => {
+  const rss = `<rss><channel><item><title>T</title><link>https://ex.com/t</link><description>Big launch today. The post Big launch appeared first on TechCrunch.</description></item></channel></rss>`;
+  assert.equal(parseFeed(rss, 'TC')[0].summary, 'Big launch today.');
+});
+
+test('summaries are cut at a sentence end, or at a whole word', () => {
+  const sentences = 'First sentence is here. Second sentence goes on and on and on.';
+  assert.equal(shorten(sentences, 40, { sentence: true }), 'First sentence is here.');
+  const words = 'one two three four five six seven eight nine ten';
+  const out = shorten(words, 20, { sentence: true });
+  assert.equal(out, 'one two three four…');
+  assert.ok(out.length <= 20);
+  assert.equal(shorten('short', 20), 'short');
+});
+
+test('HN bodies that are only links are dropped', () => {
+  const item = parseHackerNews({
+    title: 'Amazon Ergo', link: 'https://ex.com/ergo', source: 'HN',
+    summary: 'https://techcrunch.com/2026/12/01/amazon-releases-... https://huggingface.co/x, https://huggingface.co/y Comments URL: https://news.ycombinator.com/item?id=9 Points: 709 # Comments: 313',
+  });
+  assert.equal(item.summary, '');
+  assert.equal(item.hn.points, 709);
 });

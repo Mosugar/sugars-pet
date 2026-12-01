@@ -5,16 +5,33 @@ const MAX_DESCRIPTION = 4096;
 const MAX_EMBEDS = 10;
 const MAX_TOTAL = 6000;
 
-const truncate = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+// Shorten to at most n chars: at the end of a sentence if one ends in the second
+// half, otherwise at the last whole word (with "…").
+export function shorten(s, n, { sentence = false } = {}) {
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n);
+  if (sentence) {
+    const ends = [...cut.matchAll(/[.!?](?=\s|$)/g)];
+    const end = ends.at(-1)?.index;
+    if (end >= n / 2) return cut.slice(0, end + 1);
+  }
+  const head = cut.slice(0, n - 1);
+  const space = head.lastIndexOf(' ');
+  return `${(space > 0 ? head.slice(0, space) : head).replace(/[\s,;:–-]+$/, '')}…`;
+}
+
 const escapeMd = (s) => s.replace(/([\[\]*_`~|])/g, '\\$1');
 // Parentheses in a URL would close the markdown link early.
 const safeUrl = (url) => url.replace(/\(/g, '%28').replace(/\)/g, '%29');
 const footerText = (n) => `Sugar's Pet 🐾 · ${n} ${n === 1 ? 'story' : 'stories'}`;
 
 function line(item) {
-  const blurb = item.why || truncate(item.summary || '', 160);
-  const title = escapeMd(truncate(item.title, 120));
-  return `**[${title}](${safeUrl(item.link)})**\n${blurb ? `${escapeMd(blurb)} ` : ''}*— ${escapeMd(item.source)}*`;
+  const blurb = item.why || shorten(item.summary || '', 160, { sentence: true });
+  const title = escapeMd(shorten(item.title, 120));
+  const hn = item.hn
+    ? `\n🔺 ${item.hn.points} points · ${item.hn.comments} comments · [discussion](${safeUrl(item.hn.url)})`
+    : '';
+  return `**[${title}](${safeUrl(item.link)})**\n${blurb ? `${escapeMd(blurb)} ` : ''}*— ${escapeMd(item.source)}*${hn}`;
 }
 
 export function buildMessage(items, { headline = '', date = new Date() } = {}) {

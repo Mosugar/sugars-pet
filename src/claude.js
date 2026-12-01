@@ -19,6 +19,7 @@ export async function curateWithClaude(items, { apiKey = process.env.ANTHROPIC_A
     section: i.category,
     title: i.title,
     summary: i.summary.slice(0, 280),
+    ...(i.hn && { hn_points: i.hn.points }),
   }));
 
   const res = await fetch('https://api.anthropic.com/v1/messages', {

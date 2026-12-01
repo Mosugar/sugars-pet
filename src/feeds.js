@@ -2,6 +2,7 @@
 // category -> which section of the brief the item lands in
 // maxItems -> how many items this feed may contribute per brief
 // filter   -> true = only keep items whose title/summary match KEYWORDS
+// sort     -> 'points' = rank by Hacker News points instead of date
 
 export const CATEGORIES = {
   ai: { title: '🧠 AI labs & models', color: 0x8b5cf6 },
@@ -34,7 +35,7 @@ export const FEEDS = [
   { name: 'TechCrunch', url: 'https://techcrunch.com/category/artificial-intelligence/feed/', category: 'news', maxItems: 2 },
 
   // Community
-  { name: 'Hacker News', url: 'https://hnrss.org/frontpage?points=150', category: 'hn', maxItems: 4, filter: true },
+  { name: 'Hacker News', url: 'https://hnrss.org/frontpage?points=150', category: 'hn', maxItems: 4, filter: true, sort: 'points' },
 ];
 
 // Used for feeds with `filter: true` (mainly Hacker News) so only AI/dev stories get through.

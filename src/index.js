@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import { FEEDS, CATEGORIES } from './feeds.js';
-import { parseFeed, cleanGoogleNews } from './parse.js';
+import { parseFeed, cleanGoogleNews, parseHackerNews } from './parse.js';
 import { selectItems } from './select.js';
 import { curateWithClaude } from './claude.js';
 import { buildMessage, postToDiscord } from './discord.js';
@@ -31,6 +31,7 @@ async function fetchFeed(feed) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   let items = parseFeed(await res.text(), feed.name);
   if (feed.url.includes('news.google.com')) items = items.map(cleanGoogleNews);
+  if (feed.url.includes('hnrss.org')) items = items.map(parseHackerNews);
   return items;
 }
 
@@ -101,7 +102,8 @@ async function main() {
   console.log(`Posted ${chosen.length} stories to Discord`);
 
   // Remember everything we considered, so tomorrow only brings new stories.
-  const updated = [...new Set([...candidates.map((i) => i.key), ...seen])].slice(0, KEEP_SEEN);
+  const keys = candidates.flatMap((i) => [i.key, ...(i.aliases ?? [])]);
+  const updated = [...new Set([...keys, ...seen])].slice(0, KEEP_SEEN);
   await fs.writeFile(SEEN_PATH, `${JSON.stringify(updated, null, 2)}\n`);
 }
 

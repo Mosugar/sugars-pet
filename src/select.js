@@ -21,40 +21,85 @@ export function matchesKeywords(item) {
   });
 }
 
+const STOPWORDS = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'to', 'in', 'on', 'for', 'with', 'is', 'are', 'its', 'how', 'why', 'what', 'new']);
+
+const titleWords = (title) =>
+  new Set(
+    title
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, '')
+      .split(/\s+/)
+      .filter((w) => w && !STOPWORDS.has(w)),
+  );
+
+// Same story if the links match, or if (nearly) every word of the shorter title
+// is in the longer one: "ty 1.0" vs "Ty 1.0: Fast Python type checker".
+export function isSameStory(a, b) {
+  if (a.key === b.key) return true;
+  const wa = titleWords(a.title);
+  const wb = titleWords(b.title);
+  const shorter = Math.min(wa.size, wb.size);
+  if (shorter < 2) return false;
+  let shared = 0;
+  for (const w of wa) if (wb.has(w)) shared++;
+  return shared / shorter >= 0.8;
+}
+
+const isHnPost = (i) => i.category === 'hn';
+
+// Merge duplicates across sources (entries are { item, feed }). The non-HN version
+// wins and inherits the HN stats; `aliases` keeps the dropped key so it is
+// remembered as seen too.
+function mergeDuplicates(entries) {
+  const out = [];
+  for (const entry of entries) {
+    const idx = out.findIndex((o) => isSameStory(o.item, entry.item));
+    if (idx === -1) {
+      out.push(entry);
+      continue;
+    }
+    const kept = out[idx];
+    const [winner, loser] = isHnPost(kept.item) && !isHnPost(entry.item) ? [entry, kept] : [kept, entry];
+    out[idx] = {
+      feed: winner.feed,
+      item: {
+        ...winner.item,
+        hn: winner.item.hn ?? loser.item.hn,
+        aliases: [...(winner.item.aliases ?? []), loser.item.key, ...(loser.item.aliases ?? [])].filter((k) => k !== winner.item.key),
+      },
+    };
+  }
+  return out;
+}
+
 /**
- * Keep fresh, unseen, relevant items, respecting each feed's maxItems.
+ * Keep fresh, unseen, relevant items, merge cross-source duplicates, then
+ * respect each feed's maxItems (sorted by date, or by HN points with sort: 'points').
  * Items without a date are accepted only if never seen before.
  */
 export function selectItems(feedResults, { seen, now = new Date(), windowHours = 30 }) {
   const cutoff = now.getTime() - windowHours * 3600 * 1000;
   const seenSet = new Set(seen);
-  const pickedKeys = new Set();
-  const picked = [];
 
-  for (const { feed, items } of feedResults) {
-    const fresh = items
+  const fresh = feedResults.flatMap(({ feed, items }) =>
+    items
       .filter((i) => i.title && i.link)
       .map((i) => ({ ...i, key: normalizeUrl(i.link), category: feed.category }))
-      .filter((i) => !seenSet.has(i.key) && !pickedKeys.has(i.key))
+      .filter((i) => !seenSet.has(i.key))
       .filter((i) => (i.date ? i.date.getTime() >= cutoff && i.date.getTime() <= now.getTime() + 3600e3 : true))
       .filter((i) => (feed.filter ? matchesKeywords(i) : true))
-      .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))
-      .slice(0, feed.maxItems ?? 2);
+      .map((item) => ({ item, feed })),
+  );
+  const merged = mergeDuplicates(fresh);
 
-    for (const i of fresh) {
-      pickedKeys.add(i.key);
-      picked.push(i);
-    }
-  }
+  const byDate = (a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0);
+  const byPoints = (a, b) => (b.hn?.points ?? 0) - (a.hn?.points ?? 0);
 
-  // drop near-duplicate titles (same story from two outlets)
-  const out = [];
-  const titleKeys = new Set();
-  for (const i of picked) {
-    const tk = i.title.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(' ').filter((w) => w.length > 3).slice(0, 6).join(' ');
-    if (tk && titleKeys.has(tk)) continue;
-    titleKeys.add(tk);
-    out.push(i);
-  }
-  return out;
+  return feedResults.flatMap(({ feed }) =>
+    merged
+      .filter((m) => m.feed === feed)
+      .map((m) => m.item)
+      .sort(feed.sort === 'points' ? byPoints : byDate)
+      .slice(0, feed.maxItems ?? 2),
+  );
 }
