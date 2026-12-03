@@ -1,5 +1,7 @@
 # Sugar's Pet 🐾
 
+[![Tests](https://github.com/Mosugar/sugars-pet/actions/workflows/test.yml/badge.svg)](https://github.com/Mosugar/sugars-pet/actions/workflows/test.yml) [![Daily brief](https://github.com/Mosugar/sugars-pet/actions/workflows/daily-brief.yml/badge.svg)](https://github.com/Mosugar/sugars-pet/actions/workflows/daily-brief.yml)
+
 <img src="sugars-pet-avatar.png" alt="Sugar's Pet" width="96" align="right">
 
 A small Discord bot that posts a **daily AI & software-dev news brief** to a channel, every morning, for free.
@@ -68,6 +70,6 @@ Add or remove sources in `src/feeds.js`: each feed has a `category` (section), a
 
 ## Tech
 
-Node.js 20+ (native `fetch`, `node:test`), one dependency (`fast-xml-parser`), GitHub Actions cron, Discord webhooks, Anthropic Messages API.
+Node.js 22+ (native `fetch`, `node:test`), one dependency (`fast-xml-parser`), GitHub Actions cron, Discord webhooks, Anthropic Messages API.
 
 MIT © Mohamed Sekkar
