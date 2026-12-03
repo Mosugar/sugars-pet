@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFeed, cleanGoogleNews, stripHtml, parseHackerNews } from '../src/parse.js';
 import { selectItems, matchesKeywords, isSameStory, pickTopStory, catchUpWindow } from '../src/select.js';
-import { buildMessage, shorten, sendBrief } from '../src/discord.js';
-import { buildComponentsMessage, countComponents, textLength, readingMinutes, IS_COMPONENTS_V2 } from '../src/components.js';
+import { buildMessage, shorten, sendBrief, buildWeeklyLegacy } from '../src/discord.js';
+import { buildComponentsMessage, buildWeeklyMessage, countComponents, textLength, readingMinutes, IS_COMPONENTS_V2 } from '../src/components.js';
 import { findOgImage, fillImages } from '../src/images.js';
-import { curateWithClaude } from '../src/claude.js';
+import { curateWithClaude, recapWithClaude } from '../src/claude.js';
 import { guessTag } from '../src/tags.js';
 import { envNumber } from '../src/env.js';
 import { updateHealth, brokenFeeds, healthAlert } from '../src/health.js';
+import { recordWeek, lastWeek, pickWeekly } from '../src/weekly.js';
 
 const now = new Date('2026-12-02T06:00:00Z');
 const recent = 'Tue, 01 Dec 2026 20:00:00 GMT';
@@ -525,4 +526,48 @@ test('feed alert names at most 4 feeds', () => {
   const since = new Date('2026-12-01T00:00:00Z');
   const broken = ['A', 'B', 'C', 'D', 'E', 'F'].map((name) => ({ name, since }));
   assert.match(healthAlert(broken), /^⚠ Feeds down: A .*, D \(since <t:\d+:R>\) and 2 more$/);
+});
+
+test('week log keeps 8 days, dedupes links and stores only what the recap needs', () => {
+  const day = (n) => new Date(Date.parse('2026-12-01T06:17:00Z') + n * 24 * 3600e3);
+  let log = recordWeek([], [{ title: 'Old', link: 'https://ex.com/old', source: 'S', summary: 'x', image: 'i' }], day(0));
+  assert.deepEqual(log, [{ title: 'Old', link: 'https://ex.com/old', source: 'S', postedAt: day(0).toISOString() }]);
+  log = recordWeek(log, [{ title: 'A', link: 'https://ex.com/a', source: 'S', tag: 'tool', why: 'w', hn: { points: 9 } }], day(2));
+  assert.deepEqual(log[1], { title: 'A', link: 'https://ex.com/a', source: 'S', tag: 'tool', why: 'w', points: 9, postedAt: day(2).toISOString() });
+  log = recordWeek(log, [{ title: 'A again', link: 'https://ex.com/a', source: 'S' }], day(9));
+  assert.deepEqual(log.map((e) => e.title), ['A again']);
+  assert.deepEqual(lastWeek(log, day(17)), []);
+});
+
+test('weekly fallback: most HN points first, one per tag before repeats', () => {
+  const e = (title, tag, points) => ({ title, link: `https://ex.com/${title}`, source: 'S', tag, points });
+  const picks = pickWeekly([e('a', 'model', 10), e('b', 'model', 900), e('c', 'tool'), e('d', 'security', 50), e('f', 'tool', 5)], 4);
+  assert.deepEqual(picks.map((p) => p.title), ['b', 'd', 'f', 'a']);
+});
+
+test('Claude recap keeps valid, unique picks and falls back to the daily note', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => ({
+    ok: true,
+    json: async () => ({ content: [{ type: 'tool_use', input: { theme: 'Agents everywhere', picks: [{ id: 1, why: '' }, { id: 1, why: 'x' }, { id: 7, why: 'y' }, { id: 0, why: 'Big.' }] } }] }),
+  }));
+  const entries = [
+    { title: 'A', link: 'https://ex.com/a', source: 'S' },
+    { title: 'B', link: 'https://ex.com/b', source: 'S', why: 'daily note' },
+  ];
+  const res = await recapWithClaude(entries, { apiKey: 'test' });
+  assert.equal(res.theme, 'Agents everywhere');
+  assert.deepEqual(res.items.map((i) => [i.title, i.why]), [['B', 'daily note'], ['A', 'Big.']]);
+});
+
+test('weekly message: cover with the date range, medals, then numbers', () => {
+  const items = ['A', 'B', 'C', 'D'].map((t, n) => ({ title: t, link: `https://ex.com/${t}`, source: 'S', tag: 'tool', why: `why ${t}`, ...(n === 0 && { points: 99 }) }));
+  const msg = buildWeeklyMessage(items, { theme: 'Agents everywhere', date: new Date('2026-12-06T17:00:00Z') });
+  assert.equal(msg.flags, IS_COMPONENTS_V2);
+  assert.equal(msg.components[0].components[0].content, '-# 🗓️ Week in review · 30 November – 6 December\n## Agents everywhere\n-# 4 stories worth remembering');
+  const list = msg.components[1].components;
+  assert.match(list[0].content, /^🥇 \*\*\[A\]\(https:\/\/ex\.com\/A\)\*\*\nwhy A\n-# 🧰 Tool · S · 🔺 99 on HN$/);
+  assert.match(list[3].content, /^\*\*4\.\*\* \*\*\[D\]/);
+  assert.equal(list[4].components[0].url, 'https://ex.com/A');
+  assert.ok(!buildWeeklyMessage(items, { buttons: false }).components[1].components.some((c) => c.type === 1));
+  assert.ok(buildWeeklyLegacy(items, { theme: 'T' }).content.length <= 2000);
 });
