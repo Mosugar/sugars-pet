@@ -4,6 +4,7 @@ import { CATEGORIES } from './feeds.js';
 import { shorten, escapeMd, safeUrl, AVATAR_URL } from './discord.js';
 import { tagLabel } from './tags.js';
 import { t, formatDate } from './i18n.js';
+import { KEYCAPS } from './votes.js';
 
 export const IS_COMPONENTS_V2 = 1 << 15;
 
@@ -46,19 +47,22 @@ function blurb(item, max) {
   return s ? escapeMd(s) : '';
 }
 
-function storyText(item) {
-  return [`**[${escapeMd(shorten(item.title, 120))}](${safeUrl(item.link)})**`, blurb(item, 140), `-# ${metaLine(item)}`]
+// "3️⃣ " before a story when votes are on, so readers know which reaction is which.
+const voteMark = (item, numbers) => (numbers?.has(item) ? `${KEYCAPS[numbers.get(item) - 1]} ` : '');
+
+function storyText(item, numbers) {
+  return [`${voteMark(item, numbers)}**[${escapeMd(shorten(item.title, 120))}](${safeUrl(item.link)})**`, blurb(item, 140), `-# ${metaLine(item)}`]
     .filter(Boolean)
     .join('\n');
 }
 
-function hnLine(item) {
-  const title = `[${escapeMd(shorten(item.title, 90))}](${safeUrl(item.link)})`;
+function hnLine(item, numbers) {
+  const title = `${voteMark(item, numbers)}[${escapeMd(shorten(item.title, 90))}](${safeUrl(item.link)})`;
   if (!item.hn) return `- ${title}`;
   return `- ${title} · [🔺 ${item.hn.points} · 💬 ${item.hn.comments}](${safeUrl(item.hn.url)})`;
 }
 
-function topStoryCard(top, { buttons }) {
+function topStoryCard(top, { buttons, numbers }) {
   const links = [
     { label: t().readArticle, url: top.link },
     top.hn && { label: t().hnDiscussion, url: top.hn.url },
@@ -68,7 +72,7 @@ function topStoryCard(top, { buttons }) {
 
   const why = blurb(top, 200);
   const meta = [metaLine(top), ...asMarkdown.map((l) => `[${l.label}](${safeUrl(l.url)})`)].join(' · ');
-  const parts = [text(`-# ⭐ ${t().topStory}\n### [${escapeMd(shorten(top.title, 150))}](${safeUrl(top.link)})${why ? `\n${why}` : ''}`)];
+  const parts = [text(`-# ⭐ ${t().topStory}\n### ${voteMark(top, numbers)}[${escapeMd(shorten(top.title, 150))}](${safeUrl(top.link)})${why ? `\n${why}` : ''}`)];
   if (top.image) parts.push({ type: TYPE.MEDIA_GALLERY, items: [{ media: { url: top.image }, description: shorten(top.title, 200) }] });
   parts.push(text(`-# ${meta}`));
   if (asButtons.length) {
@@ -89,8 +93,9 @@ function tryItCard({ item, tip }) {
   };
 }
 
-function footerText({ sourceCount, sourceTotal, curated }) {
-  return ["-# Sugar's Pet 🐾", t().sources(sourceCount, sourceTotal), curated && t().curated, t().reactHint].filter(Boolean).join(' · ');
+function footerText({ sourceCount, sourceTotal, curated, votes }) {
+  const hint = votes ? t().voteHint : t().reactHint;
+  return ["-# Sugar's Pet 🐾", t().sources(sourceCount, sourceTotal), curated && t().curated, hint].filter(Boolean).join(' · ');
 }
 
 /**
@@ -110,6 +115,7 @@ export function buildComponentsMessage(
     sourceTotal = 0,
     curated = false,
     alert = '',
+    numbers = null,
     buttons = true,
   } = {},
 ) {
@@ -122,7 +128,7 @@ export function buildComponentsMessage(
       `-# ${t().stories(n)} · ${t().minRead(readingMinutes(n))}${top && !tldr.length ? ` · ${t().top}: ${escapeMd(shorten(top.title, 50))}` : ''}`,
       ...(tldr.length ? [`**${t().inThirtySeconds}**`, ...tldr.map((t) => `- ${escapeMd(shorten(t, 120))}`)] : []),
     ].join('\n');
-  const footer = text([footerText({ sourceCount, sourceTotal, curated }), alert && `-# ${escapeMd(alert)}`].filter(Boolean).join('\n'));
+  const footer = text([footerText({ sourceCount, sourceTotal, curated, votes: Boolean(numbers?.size) }), alert && `-# ${escapeMd(alert)}`].filter(Boolean).join('\n'));
 
   let components = 0;
   let chars = 0;
@@ -138,7 +144,7 @@ export function buildComponentsMessage(
   const body = [];
   let shown = 0;
   if (top) {
-    const card = topStoryCard(top, { buttons });
+    const card = topStoryCard(top, { buttons, numbers });
     spend(countComponents([card]), textLength([card]));
     body.push(card);
     shown++;
@@ -155,7 +161,7 @@ export function buildComponentsMessage(
     const header = text(`### ${cat.title}`);
     const parts = [];
     for (const item of rest.filter((i) => i.category === key)) {
-      const content = storyText(item);
+      const content = storyText(item, numbers);
       const overhead = parts.length ? [0, 0] : [2, header.content.length]; // container + header
       let part = null;
       if (item.image && fits(3 + overhead[0], content.length + overhead[1])) {
@@ -178,7 +184,7 @@ export function buildComponentsMessage(
   let hnList = `### ${CATEGORIES.hn.title}`;
   let hnCount = 0;
   for (const item of rest.filter((i) => i.category === 'hn')) {
-    const next = `${hnList}\n${hnLine(item)}`;
+    const next = `${hnList}\n${hnLine(item, numbers)}`;
     const [c, t] = hnCount ? [0, next.length - hnList.length] : [2, next.length];
     if (!fits(c, t)) continue;
     spend(c, t);

@@ -87,7 +87,7 @@ function readAnswer(data) {
   return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
 }
 
-export async function curateWithClaude(items, { apiKey = process.env.ANTHROPIC_API_KEY, maxPicks = 10, now = Date.now() } = {}) {
+export async function curateWithClaude(items, { apiKey = process.env.ANTHROPIC_API_KEY, maxPicks = 10, now = Date.now(), taste = '' } = {}) {
   if (!apiKey || items.length === 0) return null;
 
   const list = items.map((i, id) => ({
@@ -111,7 +111,7 @@ export async function curateWithClaude(items, { apiKey = process.env.ANTHROPIC_A
       messages: [
         {
           role: 'user',
-          content: `Today is ${today}. Pick at most ${maxPicks} stories from this list, best first:\n${JSON.stringify(list)}${inLanguage('the headline, tldr, every why and the tip')}`,
+          content: `Today is ${today}. Pick at most ${maxPicks} stories from this list, best first:\n${JSON.stringify(list)}${taste ? `\n${taste}` : ''}${inLanguage('the headline, tldr, every why and the tip')}`,
         },
       ],
     },
