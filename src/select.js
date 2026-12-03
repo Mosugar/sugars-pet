@@ -11,15 +11,27 @@ const normalizeUrl = (url) => {
   }
 };
 
-export function matchesKeywords(item) {
-  const hay = ` ${item.title} ${item.summary} `.toLowerCase();
-  return KEYWORDS.some((k) => {
-    const kw = k.toLowerCase();
-    // short keywords must match as whole words ("ai" should not match "said")
-    if (kw.trim().length <= 3) return new RegExp(`\\b${kw.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(hay);
-    return hay.includes(kw);
-  });
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Short keywords must match as whole words ("ai" should not match "said").
+function hasWord(hay, keyword) {
+  const kw = keyword.toLowerCase();
+  if (kw.trim().length <= 3) return new RegExp(`\\b${escapeRegExp(kw.trim())}\\b`).test(hay);
+  return hay.includes(kw);
 }
+
+const haystack = (item) => ` ${item.title} ${item.summary ?? ''} `.toLowerCase();
+
+export const matchesKeywords = (item) => KEYWORDS.some((k) => hasWord(haystack(item), k));
+
+// "/brief topic rust compiler": every word of the topic must start a word in the
+// story, so "rust" finds "Rusty" but not "trust".
+export const matchesTopic = (item, topic) =>
+  topic
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(w)}`, 'u').test(haystack(item)));
 
 const STOPWORDS = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'to', 'in', 'on', 'for', 'with', 'is', 'are', 'its', 'how', 'why', 'what', 'new']);
 
@@ -89,7 +101,7 @@ export function pickTopStory(items, { curated = false } = {}) {
  * respect each feed's maxItems (sorted by date, or by HN points with sort: 'points').
  * Items without a date are accepted only if never seen before.
  */
-export function selectItems(feedResults, { seen, now = new Date(), windowHours = 30 }) {
+export function selectItems(feedResults, { seen, now = new Date(), windowHours = 30, topic = '' }) {
   const cutoff = now.getTime() - windowHours * 3600 * 1000;
   const seenSet = new Set(seen);
 
@@ -100,6 +112,7 @@ export function selectItems(feedResults, { seen, now = new Date(), windowHours =
       .filter((i) => !seenSet.has(i.key))
       .filter((i) => (i.date ? i.date.getTime() >= cutoff && i.date.getTime() <= now.getTime() + 3600e3 : true))
       .filter((i) => (feed.filter ? matchesKeywords(i) : true))
+      .filter((i) => (topic ? matchesTopic(i, topic) : true))
       .map((item) => ({ item, feed })),
   );
   const merged = mergeDuplicates(fresh);

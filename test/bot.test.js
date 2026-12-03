@@ -695,3 +695,20 @@ test('votes: scores fade by 20% a day and turn into a hint for Claude', () => {
   assert.equal(tasteHint(undefined), '');
   assert.deepEqual(updateLikes({ tags: { old: 0.1 }, sources: {} }, [], {}), { tags: {}, sources: {} });
 });
+
+test('topic briefs keep only stories with every word of the topic', () => {
+  const feed = { name: 'F', category: 'dev', maxItems: 5 };
+  const date = new Date(recent);
+  const items = [
+    { title: 'Rust 2.0 ships a new compiler', link: 'https://ex.com/1', summary: '', date },
+    { title: 'Trust and safety at scale', link: 'https://ex.com/2', summary: '', date },
+    { title: 'Go 1.30', link: 'https://ex.com/3', summary: 'Faster than Rust, with a new compiler', date },
+    { title: 'Rust in the kernel', link: 'https://ex.com/4', summary: '', date },
+    { title: 'Node.js 26 is out', link: 'https://ex.com/5', summary: '', date },
+  ];
+  const pick = (topic) => selectItems([{ feed, items }], { seen: [], now, topic }).map((i) => i.link.slice(-1));
+  assert.deepEqual(pick('rust'), ['1', '3', '4']);
+  assert.deepEqual(pick('Rust  compiler'), ['1', '3']);
+  assert.deepEqual(pick('node.js'), ['5']);
+  assert.equal(pick('').length, 5);
+});

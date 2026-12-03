@@ -1,0 +1,8 @@
+name = "sugars-pet"
+main = "index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+GITHUB_REPO = "Mosugar/sugars-pet"
+
+# Secrets (wrangler secret put …): DISCORD_PUBLIC_KEY, GITHUB_TOKEN
