@@ -48,7 +48,7 @@ No server to host: **GitHub Actions** runs it every day at 07:17 Paris time. If 
 ## Setup
 
 1. Push this folder to a new GitHub repo (e.g. `Mosugar/sugars-pet`).
-2. In Discord: channel settings → **Integrations → Webhooks → New webhook** → copy the URL.
+2. In Discord: channel settings → **Integrations → Webhooks → New webhook** → copy the URL. A **Forum** channel works too: every brief then opens its own thread (`☀️ Thu 3 Dec · headline`), detected automatically.
 3. In GitHub: repo **Settings → Secrets and variables → Actions → New repository secret**
    - `DISCORD_WEBHOOK_URL` = the webhook URL (required)
    - `ANTHROPIC_API_KEY` = a Claude API key from console.anthropic.com (optional, for the smart summaries)

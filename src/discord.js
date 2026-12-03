@@ -89,22 +89,45 @@ export async function postToDiscord(webhookUrl, payload, attempt = 1) {
     return postToDiscord(webhookUrl, payload, attempt + 1);
   }
   if (!res.ok) {
-    const err = new Error(`Discord webhook ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const body = await res.text();
+    const err = new Error(`Discord webhook ${res.status}: ${body.slice(0, 300)}`);
     err.status = res.status;
+    try {
+      err.code = JSON.parse(body).code;
+    } catch {}
     throw err;
   }
 }
 
 // A 4xx that means "this payload is invalid", as opposed to a broken webhook
 // (401/403/404) or rate limiting (429), where another format would not help.
-const isPayloadRejection = (err) => err.status >= 400 && err.status < 500 && ![401, 403, 404, 429].includes(err.status);
+const isPayloadRejection = (err) =>
+  err.status >= 400 && err.status < 500 && ![401, 403, 404, 429].includes(err.status) && !needsThread(err);
+
+// Forum channels only accept webhook posts that open a thread (error 220001).
+const needsThread = (err) => err.code === 220001 || /thread_name/i.test(err.message);
 
 /**
  * Post the brief, trying Components V2 first, then V2 with markdown links instead
  * of buttons, then the classic embeds, so a brief is never lost because Discord
  * rejected a layout. Returns the name of the format that was accepted.
+ *
+ * In a Forum channel Discord refuses posts without a thread name; the brief is
+ * then posted again as a new thread called `threadName`.
  */
-export async function sendBrief(webhookUrl, { v2, v2Links, legacy }) {
+export async function sendBrief(webhookUrl, payloads, { threadName = '' } = {}) {
+  try {
+    return await sendLayouts(webhookUrl, payloads);
+  } catch (err) {
+    if (!threadName || !needsThread(err)) throw err;
+    console.log('This is a Forum channel: posting the brief as a new thread');
+    const name = shorten(threadName, 100);
+    const threaded = Object.fromEntries(Object.entries(payloads).map(([k, p]) => [k, p && { ...p, thread_name: name }]));
+    return `${await sendLayouts(webhookUrl, threaded)} in a new thread`;
+  }
+}
+
+async function sendLayouts(webhookUrl, { v2, v2Links, legacy }) {
   const componentsUrl = new URL(webhookUrl);
   componentsUrl.searchParams.set('with_components', 'true');
 
