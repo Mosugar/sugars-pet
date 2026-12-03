@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFeed, cleanGoogleNews, stripHtml, parseHackerNews } from '../src/parse.js';
-import { selectItems, matchesKeywords, isSameStory, pickTopStory } from '../src/select.js';
+import { selectItems, matchesKeywords, isSameStory, pickTopStory, catchUpWindow } from '../src/select.js';
 import { buildMessage, shorten, sendBrief } from '../src/discord.js';
 import { buildComponentsMessage, countComponents, textLength, readingMinutes, IS_COMPONENTS_V2 } from '../src/components.js';
 import { findOgImage, fillImages } from '../src/images.js';
 import { curateWithClaude } from '../src/claude.js';
+import { guessTag } from '../src/tags.js';
 import { envNumber } from '../src/env.js';
 
 const now = new Date('2026-12-02T06:00:00Z');
@@ -236,7 +237,7 @@ test('V2 payload: cover, top story, sections, HN list and footer', () => {
 
   const [cover, topCard] = msg.components;
   assert.equal(cover.accent_color, 0xf0b232);
-  assert.match(cover.components[0].content, /^-# Morning brief · Wednesday 2 December\n## Big model day\n4 stories · 2 min read · Top: Top model launch$/);
+  assert.match(cover.components[0].content, /^-# ☀️ Morning brief · Wednesday 2 December\n## Big model day\n-# 4 stories · 2 min read · Top: Top model launch$/);
 
   assert.match(topCard.components[0].content, /⭐ Top story\n### \[Top model launch\]\(https:\/\/ex\.com\/top\)\nCheaper and faster/);
   assert.equal(topCard.components[1].type, 12);
@@ -259,7 +260,8 @@ test('V2 payload: cover, top story, sections, HN list and footer', () => {
   assert.match(hnCard.components[0].content, /🔥 Trending on Hacker News\n- \[Show HN: A thing\]\(https:\/\/ex\.com\/hn\) · \[🔺 321 · 💬 45\]\(https:\/\/news\.ycombinator\.com\/item\?id=8\)$/);
   assert.doesNotMatch(allText(msg), /should not show/);
 
-  assert.equal(msg.components.at(-1).content, "-# Sugar's Pet 🐾 · React 🔥 on your favorite · Sources: 12");
+  assert.equal(msg.components.at(-1).content, "-# Sugar's Pet 🐾 · 12 sources · React 🔥 on your favorite");
+  assert.match(msg.avatar_url, /^https:\/\/.+sugars-pet-avatar\.png$/);
 });
 
 test('V2 without buttons puts the links in markdown instead', () => {
@@ -286,7 +288,7 @@ test('V2 stays inside Discord limits with 40 long stories', () => {
 
   const shown = 1 + (allText(msg).match(/^\*\*\[/gm) ?? []).length + (allText(msg).match(/^- \[/gm) ?? []).length;
   assert.ok(shown < 40);
-  assert.match(msg.components[0].components[0].content, new RegExp(`\\n${shown} stories · ${readingMinutes(shown)} min read`));
+  assert.match(msg.components[0].components[0].content, new RegExp(`\\n-# ${shown} stories · ${readingMinutes(shown)} min read`));
 });
 
 test('reading time is about 20 seconds per story, rounded up', () => {
@@ -411,4 +413,84 @@ test('fillImages: top story first, at most 5 fetches, never throws', async (t) =
 test('Google News summaries that only repeat the title are dropped', () => {
   const it = cleanGoogleNews({ title: 'Claude update - The Verge', summary: 'Claude update The Verge', source: 'G' });
   assert.equal(it.summary, '');
+});
+
+test('Claude answers through the tool: tags, TL;DR and a try-it tip on a picked story', async (t) => {
+  const bodies = [];
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    bodies.push(JSON.parse(init.body));
+    return {
+      ok: true,
+      json: async () => ({
+        content: [{
+          type: 'tool_use',
+          name: 'publish_brief',
+          input: {
+            headline: 'H',
+            tldr: ['one', 'two', 'three', 'four'],
+            picks: [{ id: 1, why: 'b', tag: 'tool' }, { id: 0, why: 'a', tag: 'made-up' }],
+            try_it: { id: 1, tip: 'npm i it' },
+          },
+        }],
+      }),
+    };
+  });
+  const items = [
+    { title: 'A', link: 'https://ex.com/a', source: 'S', category: 'ai', summary: '', date: new Date(Date.now() - 3 * 3600e3) },
+    { title: 'B', link: 'https://ex.com/b', source: 'S', category: 'dev', summary: '', hn: { points: 9, comments: 4 } },
+  ];
+  const res = await curateWithClaude(items, { apiKey: 'test' });
+  assert.equal(bodies[0].tool_choice.name, 'publish_brief');
+  assert.deepEqual(JSON.parse(bodies[0].messages[0].content.split('\n')[1]).map((i) => [i.hours_ago, i.hn_comments]), [[3, undefined], [undefined, 4]]);
+  assert.deepEqual(res.items.map((i) => [i.title, i.tag]), [['B', 'tool'], ['A', undefined]]);
+  assert.deepEqual(res.tldr, ['one', 'two', 'three']);
+  assert.equal(res.tryIt.item, res.items[0]);
+  assert.equal(res.tryIt.tip, 'npm i it');
+});
+
+test('a try-it tip pointing at a story Claude did not pick is dropped', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => ({
+    ok: true,
+    json: async () => ({ content: [{ type: 'tool_use', input: { headline: 'H', tldr: [], picks: [{ id: 0, why: 'a', tag: 'model' }], try_it: { id: 1, tip: 'x' } } }] }),
+  }));
+  const items = [
+    { title: 'A', link: 'https://ex.com/a', source: 'S', category: 'ai', summary: '' },
+    { title: 'B', link: 'https://ex.com/b', source: 'S', category: 'ai', summary: '' },
+  ];
+  const res = await curateWithClaude(items, { apiKey: 'test' });
+  assert.equal(res.tryIt, null);
+});
+
+test('V2 shows tags, the TL;DR, the try-it card and the curation footer', () => {
+  const items = v2Items().map((i, n) => ({ ...i, tag: ['model', 'tool', 'security', 'launch'][n] }));
+  const msg = buildComponentsMessage(items, {
+    headline: 'H', tldr: ['First thing', 'Second thing'], tryIt: { item: items[1], tip: 'Run npx it.' },
+    top: items[0], date: now, sourceCount: 11, sourceTotal: 12, curated: true,
+  });
+  const cover = msg.components[0].components[0].content;
+  assert.match(cover, /-# \d+ stories · \d+ min read\n\*\*In 30 seconds\*\*\n- First thing\n- Second thing$/);
+  assert.doesNotMatch(cover, /Top:/);
+  assert.match(msg.components[1].components[2].content, /^-# 🤖 Model · OpenAI · 🔺 500 on HN/);
+  const tryCard = msg.components[2];
+  assert.equal(tryCard.accent_color, 0x22c55e);
+  assert.match(tryCard.components[0].content, /^### 🎓 Try it today\nRun npx it\.\n-# From: \[Dev tool update\]\(https:\/\/ex\.com\/dev\)$/);
+  assert.match(allText(msg), /🧰 Tool · GitHub Blog/);
+  assert.equal(msg.components.at(-1).content, "-# Sugar's Pet 🐾 · 11/12 sources · Curated by Claude · React 🔥 on your favorite");
+});
+
+test('guessTag reads the title only', () => {
+  assert.equal(guessTag({ title: 'Critical vulnerability in OpenSSH', summary: 'A new model' }), 'security');
+  assert.equal(guessTag({ title: 'Introducing Gemini 3', summary: '' }), 'model');
+  assert.equal(guessTag({ title: 'Acme raises $40M', summary: '' }), 'business');
+  assert.equal(guessTag({ title: 'Weekend thoughts', summary: 'We released v2.1 of the CLI' }), undefined);
+  assert.equal(guessTag({ title: 'Weekend thoughts', summary: '' }), undefined);
+});
+
+test('catch-up window covers missed runs, capped at a week', () => {
+  const now = Date.parse('2026-12-03T06:17:00Z');
+  assert.equal(catchUpWindow(30, undefined, now), 30);
+  assert.equal(catchUpWindow(30, '2026-12-02T06:17:00Z', now), 30);
+  assert.equal(catchUpWindow(30, '2026-11-30T06:17:00Z', now), 73);
+  assert.equal(catchUpWindow(30, '2026-10-01T00:00:00Z', now), 168);
+  assert.equal(catchUpWindow(30, 'garbage', now), 30);
 });

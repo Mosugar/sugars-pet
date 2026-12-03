@@ -115,3 +115,12 @@ export function selectItems(feedResults, { seen, now = new Date(), windowHours =
       .slice(0, feed.maxItems ?? 2),
   );
 }
+
+// After a missed run (GitHub sometimes skips scheduled jobs), look back to the
+// last successful post instead of losing those days, up to a week.
+export function catchUpWindow(windowHours, lastRun, now = Date.now()) {
+  const last = Date.parse(lastRun ?? '');
+  if (!Number.isFinite(last)) return windowHours;
+  const since = Math.ceil((now - last) / 3600e3) + 1;
+  return Math.min(168, Math.max(windowHours, since));
+}

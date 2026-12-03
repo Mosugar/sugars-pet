@@ -5,6 +5,9 @@ const MAX_DESCRIPTION = 4096;
 const MAX_EMBEDS = 10;
 const MAX_TOTAL = 6000;
 
+export const AVATAR_URL =
+  process.env.AVATAR_URL?.trim() || 'https://raw.githubusercontent.com/Mosugar/sugars-pet/main/sugars-pet-avatar.png';
+
 // Shorten to at most n chars: at the end of a sentence if one ends in the second
 // half, otherwise at the last whole word (with "…").
 export function shorten(s, n, { sentence = false } = {}) {
@@ -70,7 +73,7 @@ export function buildMessage(items, { headline = '', date = new Date() } = {}) {
     embeds[embeds.length - 1].timestamp = date.toISOString();
   }
 
-  return { username: "Sugar's Pet", content, embeds, allowed_mentions: { parse: [] } };
+  return { username: "Sugar's Pet", avatar_url: AVATAR_URL, content, embeds, allowed_mentions: { parse: [] } };
 }
 
 export async function postToDiscord(webhookUrl, payload, attempt = 1) {

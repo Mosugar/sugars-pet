@@ -1,14 +1,16 @@
 import fs from 'node:fs/promises';
 import { FEEDS, CATEGORIES } from './feeds.js';
 import { parseFeed, cleanGoogleNews, parseHackerNews } from './parse.js';
-import { selectItems, pickTopStory } from './select.js';
+import { selectItems, pickTopStory, catchUpWindow } from './select.js';
 import { curateWithClaude } from './claude.js';
 import { buildMessage, sendBrief } from './discord.js';
 import { buildComponentsMessage, countComponents, textLength } from './components.js';
 import { fillImages } from './images.js';
 import { envNumber } from './env.js';
+import { guessTag } from './tags.js';
 
 const SEEN_PATH = new URL('../data/seen.json', import.meta.url);
+const STATE_PATH = new URL('../data/state.json', import.meta.url);
 const PREVIEW_PATH = new URL('../preview.json', import.meta.url);
 const WEBHOOK = process.env.DISCORD_WEBHOOK_URL?.trim();
 const DRY_RUN_FLAG = process.argv.includes('--dry-run');
@@ -19,11 +21,11 @@ const WINDOW_HOURS = envNumber('WINDOW_HOURS', 30, { min: 1, max: 168 });
 const MAX_ITEMS = envNumber('MAX_ITEMS', 10, { min: 1, max: 25, integer: true });
 const KEEP_SEEN = 1500;
 
-async function loadSeen() {
+async function readJson(path, fallback) {
   try {
-    return JSON.parse(await fs.readFile(SEEN_PATH, 'utf8'));
+    return JSON.parse(await fs.readFile(path, 'utf8'));
   } catch {
-    return [];
+    return fallback;
   }
 }
 
@@ -72,8 +74,11 @@ async function main() {
 
   if (!feedResults.length) throw new Error('Every feed failed — check network access.');
 
-  const seen = await loadSeen();
-  const candidates = selectItems(feedResults, { seen, windowHours: WINDOW_HOURS });
+  const seen = await readJson(SEEN_PATH, []);
+  const state = await readJson(STATE_PATH, {});
+  const windowHours = catchUpWindow(WINDOW_HOURS, state.lastRun);
+  if (windowHours !== WINDOW_HOURS) console.log(`Last post was ${state.lastRun}: looking back ${windowHours} h`);
+  const candidates = selectItems(feedResults, { seen, windowHours });
   console.log(`${candidates.length} fresh candidates`);
   if (!candidates.length) {
     console.log('Nothing new today — no message sent.');
@@ -81,13 +86,16 @@ async function main() {
   }
 
   let headline = '';
+  let tldr = [];
+  let tryIt = null;
   let chosen = null;
   let curated = false;
+  if (!process.env.ANTHROPIC_API_KEY) console.warn('⚠ ANTHROPIC_API_KEY is not set: posting without Claude curation');
   try {
     const picks = await curateWithClaude(candidates, { maxPicks: MAX_ITEMS });
     if (picks?.items.length) {
+      ({ headline, tldr, tryIt } = picks);
       chosen = picks.items;
-      headline = picks.headline;
       curated = true;
       console.log(`Claude picked ${chosen.length} stories`);
     }
@@ -95,12 +103,13 @@ async function main() {
     console.warn(`Claude curation skipped: ${err.message}`);
   }
   chosen ??= balance(candidates, MAX_ITEMS);
+  for (const item of chosen) item.tag ??= guessTag(item);
 
   const top = pickTopStory(chosen, { curated });
   await fillImages(chosen, { top });
   console.log(`Top story: ${top.title} · images: ${chosen.filter((i) => i.image).length}/${chosen.length}`);
 
-  const options = { headline, top, sourceCount: feedResults.length };
+  const options = { headline, tldr, tryIt, top, curated, sourceCount: feedResults.length, sourceTotal: FEEDS.length };
   const v2 = buildComponentsMessage(chosen, options);
   const v2Links = buildComponentsMessage(chosen, { ...options, buttons: false });
   const legacy = buildMessage(chosen, { headline });
@@ -120,10 +129,12 @@ async function main() {
   const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy });
   console.log(`Posted ${chosen.length} stories to Discord as ${format}`);
 
-  // Remember everything we considered, so tomorrow only brings new stories.
-  const keys = candidates.flatMap((i) => [i.key, ...(i.aliases ?? [])]);
+  // Remember what was posted. Stories that were not picked stay eligible while
+  // they are inside the window, so a quiet day can still surface them tomorrow.
+  const keys = chosen.flatMap((i) => [i.key, ...(i.aliases ?? [])]);
   const updated = [...new Set([...keys, ...seen])].slice(0, KEEP_SEEN);
   await fs.writeFile(SEEN_PATH, `${JSON.stringify(updated, null, 2)}\n`);
+  await fs.writeFile(STATE_PATH, `${JSON.stringify({ lastRun: new Date().toISOString() }, null, 2)}\n`);
 }
 
 main().catch((err) => {
