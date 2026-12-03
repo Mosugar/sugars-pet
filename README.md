@@ -1,24 +1,30 @@
 # Sugar's Pet 🐾
 
+<img src="sugars-pet-avatar.png" alt="Sugar's Pet" width="96" align="right">
+
 A small Discord bot that posts a **daily AI & software-dev news brief** to a channel, every morning, for free.
 
-It reads a dozen trusted sources (OpenAI, Google DeepMind, Hugging Face, Anthropic/Claude news, GitHub, Simon Willison, Vercel, Cloudflare, The Verge, TechCrunch, Hacker News), keeps only fresh and relevant stories, and, when a Claude API key is set, asks Claude to pick the most useful ones for developers and explain **why each one matters** in a single sentence.
+It reads a dozen trusted sources (OpenAI, Google DeepMind, Hugging Face, Anthropic/Claude news, GitHub, Simon Willison, Vercel, Cloudflare, The Verge, TechCrunch, Hacker News), keeps only fresh and relevant stories, and, when a Claude API key is set, asks Claude to pick the most useful ones for developers, tag them, explain **why each one matters** in a single sentence, sum up the day in 3 bullets and suggest one thing to **try today**.
 
 ```
-┃ Morning brief · Wednesday 2 December
+┃ ☀️ Morning brief · Wednesday 2 December
 ┃ ## Headline of the day written by Claude
-┃ 10 stories · 4 min read · Top: New model X
+┃ 10 stories · 4 min read
+┃ In 30 seconds
+┃ - three takeaways of the day
 
 ┃ ⭐ Top story — title, why it matters, large image
-┃ OpenAI · 🔺 640 on HN · 2 hours ago   [Read article] [HN discussion]
+┃ 🤖 Model · OpenAI · 🔺 640 on HN · 2 hours ago   [Read article] [HN discussion]
+
+┃ 🎓 Try it today — one hands-on tip, under 15 minutes
 
 ┃ 🧠 AI labs & models / 🛠️ Dev & tools / 📰 Tech news
-┃ Title — why it matters — source · time            [thumbnail]
+┃ Title — why it matters — 🧰 Tool · source · time   [thumbnail]
 
 ┃ 🔥 Trending on Hacker News
 ┃ - Title · 🔺 709 · 💬 313
 
-Sugar's Pet 🐾 · React 🔥 on your favorite · Sources: 12
+Sugar's Pet 🐾 · 12 sources · Curated by Claude · React 🔥 on your favorite
 ```
 
 ## How it works
@@ -26,11 +32,12 @@ Sugar's Pet 🐾 · React 🔥 on your favorite · Sources: 12
 | Step | File |
 |---|---|
 | Fetch all feeds in parallel (RSS 2.0, Atom, RDF) | `src/index.js`, `src/parse.js` |
-| Keep stories from the last 30 h, skip anything already posted, filter Hacker News by keywords, drop duplicate stories | `src/select.js` |
-| Optional: Claude picks the top 10 and writes a "why it matters" line | `src/claude.js` |
+| Keep stories since the last post (30 h, or longer after a missed run, up to a week), skip anything already posted, filter Hacker News by keywords, drop duplicate stories | `src/select.js` |
+| Optional: Claude ranks the candidates (usable this week > changes how we build > big industry news), using source, age and HN points and comments, then answers through a schema-checked tool call: picks, tags, "why it matters", a 3-bullet TL;DR and a "try it" tip. Retries if the API is busy | `src/claude.js` |
+| Tag each story (🤖 Model, 🚀 Launch, 🧰 Tool, 📦 Open source, 🔬 Research, 🔒 Security, 💼 Business, ⚖️ Policy); without Claude, tags are guessed from the title | `src/tags.js` |
 | Pick the top story, find images (feed first, then up to 5 `og:image` lookups) | `src/select.js`, `src/images.js` |
 | Build a Components V2 message (cards, thumbnails, buttons) within Discord limits and post it through the webhook; if Discord rejects it, retry without buttons, then with classic embeds | `src/components.js`, `src/discord.js` |
-| Remember posted links in `data/seen.json` (committed by the workflow) | `.github/workflows/daily-brief.yml` |
+| Remember posted links in `data/seen.json` and the last post time in `data/state.json` (committed by the workflow). Stories that were not picked can still come back the next day | `.github/workflows/daily-brief.yml` |
 
 No server to host: **GitHub Actions** runs it every day at 07:17 Paris time. If a feed is down, the others still go out. If Claude is unavailable, the bot falls back to a balanced pick from each section.
 
@@ -53,7 +60,7 @@ npm run preview   # writes the message to preview.json instead of posting it
 DISCORD_WEBHOOK_URL=... npm start
 ```
 
-Options (environment variables): `WINDOW_HOURS` (default 30, 1–168), `MAX_ITEMS` (default 10, max 25), `CLAUDE_MODEL` (default `claude-haiku-5-5`).
+Options (environment variables): `WINDOW_HOURS` (default 30, 1–168), `MAX_ITEMS` (default 10, max 25), `CLAUDE_MODEL` (default `claude-haiku-5-5`), `AVATAR_URL` (defaults to `sugars-pet-avatar.png` in this repo).
 
 ## Customise
 

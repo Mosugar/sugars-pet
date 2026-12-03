@@ -1,7 +1,8 @@
 // Discord Components V2 layout for the brief:
 // cover card → top story card → one card per section → HN list → footer.
 import { CATEGORIES } from './feeds.js';
-import { shorten, escapeMd, safeUrl } from './discord.js';
+import { shorten, escapeMd, safeUrl, AVATAR_URL } from './discord.js';
+import { tagLabel } from './tags.js';
 
 export const IS_COMPONENTS_V2 = 1 << 15;
 
@@ -12,6 +13,7 @@ const TYPE = { ACTION_ROW: 1, BUTTON: 2, SECTION: 9, TEXT: 10, THUMBNAIL: 11, ME
 const LINK_BUTTON = 5;
 const COVER_COLOR = 0xf0b232;
 const TOP_COLOR = 0xa855f7;
+const TRY_COLOR = 0x22c55e;
 
 const text = (content) => ({ type: TYPE.TEXT, content });
 const relativeTime = (date) => (date ? `<t:${Math.floor(date.getTime() / 1000)}:R>` : '');
@@ -36,7 +38,7 @@ export function textLength(components) {
 
 function metaLine(item) {
   const hn = item.hn && `🔺 ${item.hn.points} on HN`;
-  return [escapeMd(item.source), hn, relativeTime(item.date)].filter(Boolean).join(' · ');
+  return [tagLabel(item), escapeMd(item.source), hn, relativeTime(item.date)].filter(Boolean).join(' · ');
 }
 
 function blurb(item, max) {
@@ -78,6 +80,20 @@ function topStoryCard(top, { buttons }) {
   return { type: TYPE.CONTAINER, accent_color: TOP_COLOR, components: parts };
 }
 
+function tryItCard({ item, tip }) {
+  const from = `[${escapeMd(shorten(item.title, 80))}](${safeUrl(item.link)})`;
+  return {
+    type: TYPE.CONTAINER,
+    accent_color: TRY_COLOR,
+    components: [text(`### 🎓 Try it today\n${escapeMd(shorten(tip, 300))}\n-# From: ${from}`)],
+  };
+}
+
+function footerText({ sourceCount, sourceTotal, curated }) {
+  const sources = sourceTotal && sourceTotal !== sourceCount ? `${sourceCount}/${sourceTotal} sources` : `${sourceCount} sources`;
+  return ["-# Sugar's Pet 🐾", sources, curated && 'Curated by Claude', 'React 🔥 on your favorite'].filter(Boolean).join(' · ');
+}
+
 /**
  * Build the V2 payload. Stories are added in layout order while they fit in
  * Discord's component and text budgets; a story that does not fit with its
@@ -85,16 +101,28 @@ function topStoryCard(top, { buttons }) {
  */
 export function buildComponentsMessage(
   items,
-  { headline = '', top = items[0], date = new Date(), sourceCount = new Set(items.map((i) => i.source)).size, buttons = true } = {},
+  {
+    headline = '',
+    tldr = [],
+    tryIt = null,
+    top = items[0],
+    date = new Date(),
+    sourceCount = new Set(items.map((i) => i.source)).size,
+    sourceTotal = 0,
+    curated = false,
+    buttons = true,
+  } = {},
 ) {
   const day = date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+  // With a TL;DR the cover lists the day's three takeaways; without one it names the top story.
   const cover = (n) =>
     [
-      `-# Morning brief · ${day}`,
+      `-# ☀️ Morning brief · ${day}`,
       `## ${escapeMd(shorten(headline || 'Today in AI & dev', 150))}`,
-      `${stories(n)} · ${readingMinutes(n)} min read${top ? ` · Top: ${escapeMd(shorten(top.title, 50))}` : ''}`,
+      `-# ${stories(n)} · ${readingMinutes(n)} min read${top && !tldr.length ? ` · Top: ${escapeMd(shorten(top.title, 50))}` : ''}`,
+      ...(tldr.length ? ['**In 30 seconds**', ...tldr.map((t) => `- ${escapeMd(shorten(t, 120))}`)] : []),
     ].join('\n');
-  const footer = text(`-# Sugar's Pet 🐾 · React 🔥 on your favorite · Sources: ${sourceCount}`);
+  const footer = text(footerText({ sourceCount, sourceTotal, curated }));
 
   let components = 0;
   let chars = 0;
@@ -114,6 +142,11 @@ export function buildComponentsMessage(
     spend(countComponents([card]), textLength([card]));
     body.push(card);
     shown++;
+  }
+  if (tryIt && items.includes(tryIt.item)) {
+    const card = tryItCard(tryIt);
+    spend(countComponents([card]), textLength([card]));
+    body.push(card);
   }
   const rest = items.filter((i) => i !== top);
 
@@ -157,6 +190,7 @@ export function buildComponentsMessage(
 
   return {
     username: "Sugar's Pet",
+    avatar_url: AVATAR_URL,
     flags: IS_COMPONENTS_V2,
     components: [{ type: TYPE.CONTAINER, accent_color: COVER_COLOR, components: [text(cover(shown))] }, ...body, footer],
     allowed_mentions: { parse: [] },
