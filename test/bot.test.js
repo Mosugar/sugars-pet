@@ -12,6 +12,7 @@ import { updateHealth, brokenFeeds, healthAlert } from '../src/health.js';
 import { recordWeek, lastWeek, pickWeekly } from '../src/weekly.js';
 import { setLanguage } from '../src/i18n.js';
 import { isPostingTime, parisOffset } from '../src/schedule.js';
+import { KEYCAPS, voteOrder, shownNumbers, addVoteReactions, readVotes, updateLikes, tasteHint } from '../src/votes.js';
 
 const now = new Date('2026-12-02T06:00:00Z');
 const recent = 'Tue, 01 Dec 2026 20:00:00 GMT';
@@ -335,22 +336,26 @@ const sendInputs = () => {
   };
 };
 
-test('sendBrief posts V2 with ?with_components=true when Discord accepts it', async (t) => {
-  const calls = mockFetch(t, [204]);
-  assert.equal(await sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs()), 'components');
+test('sendBrief posts V2 with ?with_components=true and returns the message', async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    calls.push({ url: String(url), body: JSON.parse(init.body) });
+    return { ok: true, status: 200, json: async () => ({ id: '42', channel_id: '7' }) };
+  });
+  assert.deepEqual(await sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs()), { format: 'components', message: { id: '42', channel_id: '7' } });
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, 'https://discord.com/api/webhooks/1/abc?with_components=true');
+  assert.equal(calls[0].url, 'https://discord.com/api/webhooks/1/abc?wait=true&with_components=true');
   assert.equal(calls[0].body.flags, 32768);
 });
 
 test('sendBrief falls back to V2 without buttons, then to embeds', async (t) => {
   t.mock.method(console, 'warn', () => {});
   const calls = mockFetch(t, [400, 400, 204]);
-  assert.equal(await sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs()), 'embeds');
+  assert.equal((await sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs())).format, 'embeds');
   assert.equal(calls.length, 3);
   assert.ok(flat(calls[0].body.components).some((c) => c.type === 1));
   assert.ok(!flat(calls[1].body.components).some((c) => c.type === 1));
-  assert.equal(calls[2].url, 'https://discord.com/api/webhooks/1/abc');
+  assert.equal(calls[2].url, 'https://discord.com/api/webhooks/1/abc?wait=true');
   assert.ok(calls[2].body.embeds.length > 0);
   assert.equal(calls[2].body.flags, undefined);
 });
@@ -584,7 +589,7 @@ test('sendBrief opens a thread when the webhook belongs to a Forum channel', asy
     const text = JSON.stringify({ message: 'Webhooks posted to forum channels must have a thread_name or thread_id', code: 220001 });
     return { ok, status: ok ? 204 : 400, text: async () => text, json: async () => ({}) };
   });
-  const format = await sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs(), { threadName: `☀️ Thu 3 Dec · ${'Long headline '.repeat(10)}` });
+  const { format } = await sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs(), { threadName: `☀️ Thu 3 Dec · ${'Long headline '.repeat(10)}` });
   assert.equal(format, 'components in a new thread');
   assert.equal(calls.length, 2); // no pointless layout fallbacks in between
   assert.equal(calls[0].thread_name, undefined);
@@ -643,4 +648,50 @@ test('daylight saving: exactly one daily cron posts, even when GitHub starts it 
   assert.equal(isPostingTime('', winter), true);
   assert.equal(isPostingTime(undefined, winter), true);
   assert.equal(isPostingTime('0 17 * * 0', winter), true);
+});
+
+test('votes: stories are numbered in reading order and the footer asks for a number', () => {
+  const items = v2Items();
+  const order = voteOrder([items[3], items[2], items[1], items[0]], items[0]);
+  assert.deepEqual(order.map((i) => i.title), ['Top model launch', 'Dev tool update', 'Industry news', 'Show HN: A thing']);
+  const numbers = new Map(order.map((item, i) => [item, i + 1]));
+  const msg = buildComponentsMessage(items, { top: items[0], date: now, numbers });
+  const all = allText(msg);
+  assert.match(all, /### 1️⃣ \[Top model launch\]/);
+  assert.match(all, /^2️⃣ \*\*\[Dev tool update\]/m);
+  assert.match(all, /^- 4️⃣ \[Show HN: A thing\]/m);
+  assert.match(msg.components.at(-1).content, /Vote with your favorite's number$/);
+  assert.doesNotMatch(allText(buildComponentsMessage(items, { top: items[0], date: now })), /1️⃣/);
+  assert.deepEqual(shownNumbers(numbers, msg), [1, 2, 3, 4]);
+  assert.deepEqual(shownNumbers(numbers, { components: [{ type: 10, content: '1️⃣ only' }] }), [1]);
+  assert.equal(voteOrder(Array.from({ length: 14 }, (_, i) => ({ category: 'ai', title: `${i}` })), null).length, 10);
+});
+
+test('votes: the bot adds the number reactions, then reads them back without its own', async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    calls.push([init.method, String(url), init.headers.authorization]);
+    if (init.method === 'PUT') return { ok: true, status: 204 };
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ reactions: [{ emoji: { name: '1️⃣' }, count: 4, me: true }, { emoji: { name: '🔥' }, count: 9 }, { emoji: { name: '3️⃣' }, count: 1, me: false }] }),
+    };
+  });
+  await addVoteReactions('tok', { channel_id: '7', id: '42' }, [1, 2, 3], { delayMs: 0 });
+  assert.deepEqual(calls.map((c) => c[0]), ['PUT', 'PUT', 'PUT']);
+  assert.equal(calls[1][1], `https://discord.com/api/v10/channels/7/messages/42/reactions/${encodeURIComponent('2️⃣')}/@me`);
+  assert.equal(calls[0][2], 'Bot tok');
+  assert.deepEqual(await readVotes('tok', { channelId: '7', messageId: '42' }), { '1️⃣': 3, '3️⃣': 1 });
+});
+
+test('votes: scores fade by 20% a day and turn into a hint for Claude', () => {
+  const stories = [{ n: 1, tag: 'security', source: 'Cloudflare' }, { n: 2, source: 'Simon Willison' }, { n: 3, tag: 'tool', source: 'GitHub Blog' }];
+  let likes = updateLikes(undefined, stories, { [KEYCAPS[0]]: 3, [KEYCAPS[1]]: 1 });
+  assert.deepEqual(likes, { tags: { security: 3 }, sources: { Cloudflare: 3, 'Simon Willison': 1 } });
+  likes = updateLikes(likes, stories, { [KEYCAPS[2]]: 2 });
+  assert.deepEqual(likes, { tags: { security: 2.4, tool: 2 }, sources: { Cloudflare: 2.4, 'Simon Willison': 0.8, 'GitHub Blog': 2 } });
+  assert.match(tasteHint(likes), /topics: security, tool; sources: Cloudflare, GitHub Blog, Simon Willison\. .*never drop an important story/);
+  assert.equal(tasteHint(undefined), '');
+  assert.deepEqual(updateLikes({ tags: { old: 0.1 }, sources: {} }, [], {}), { tags: {}, sources: {} });
 });

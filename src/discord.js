@@ -98,6 +98,8 @@ export async function postToDiscord(webhookUrl, payload, attempt = 1) {
     } catch {}
     throw err;
   }
+  // With ?wait=true Discord answers with the message (id, channel_id).
+  return res.status === 204 ? null : res.json().catch(() => null);
 }
 
 // A 4xx that means "this payload is invalid", as opposed to a broken webhook
@@ -111,7 +113,7 @@ const needsThread = (err) => err.code === 220001 || /thread_name/i.test(err.mess
 /**
  * Post the brief, trying Components V2 first, then V2 with markdown links instead
  * of buttons, then the classic embeds, so a brief is never lost because Discord
- * rejected a layout. Returns the name of the format that was accepted.
+ * rejected a layout. Returns the accepted format's name and the posted message.
  *
  * In a Forum channel Discord refuses posts without a thread name; the brief is
  * then posted again as a new thread called `threadName`.
@@ -124,24 +126,26 @@ export async function sendBrief(webhookUrl, payloads, { threadName = '' } = {}) 
     console.log('This is a Forum channel: posting the brief as a new thread');
     const name = shorten(threadName, 100);
     const threaded = Object.fromEntries(Object.entries(payloads).map(([k, p]) => [k, p && { ...p, thread_name: name }]));
-    return `${await sendLayouts(webhookUrl, threaded)} in a new thread`;
+    const sent = await sendLayouts(webhookUrl, threaded);
+    return { ...sent, format: `${sent.format} in a new thread` };
   }
 }
 
 async function sendLayouts(webhookUrl, { v2, v2Links, legacy }) {
-  const componentsUrl = new URL(webhookUrl);
+  const plainUrl = new URL(webhookUrl);
+  plainUrl.searchParams.set('wait', 'true');
+  const componentsUrl = new URL(plainUrl);
   componentsUrl.searchParams.set('with_components', 'true');
 
   const attempts = [
     ['components', componentsUrl.href, v2],
     ['components without buttons', componentsUrl.href, JSON.stringify(v2Links) === JSON.stringify(v2) ? null : v2Links],
-    ['embeds', webhookUrl, legacy],
+    ['embeds', plainUrl.href, legacy],
   ].filter(([, , payload]) => payload);
 
   for (const [i, [format, url, payload]] of attempts.entries()) {
     try {
-      await postToDiscord(url, payload);
-      return format;
+      return { format, message: await postToDiscord(url, payload) };
     } catch (err) {
       if (i === attempts.length - 1 || !isPayloadRejection(err)) throw err;
       console.warn(`Discord rejected the ${format} layout (${err.message}); trying ${attempts[i + 1][0]}`);
