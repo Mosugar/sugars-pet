@@ -11,6 +11,7 @@ import { envNumber } from '../src/env.js';
 import { updateHealth, brokenFeeds, healthAlert } from '../src/health.js';
 import { recordWeek, lastWeek, pickWeekly } from '../src/weekly.js';
 import { setLanguage } from '../src/i18n.js';
+import { isPostingTime, parisOffset } from '../src/schedule.js';
 
 const now = new Date('2026-12-02T06:00:00Z');
 const recent = 'Tue, 01 Dec 2026 20:00:00 GMT';
@@ -625,4 +626,21 @@ test('unknown BRIEF_LANG falls back to English with a warning', (t) => {
   setLanguage('xx');
   assert.equal(warn.mock.callCount(), 1);
   assert.match(buildComponentsMessage(v2Items(), { date: now }).components[0].components[0].content, /Morning brief/);
+});
+
+test('daylight saving: exactly one daily cron posts, even when GitHub starts it late', () => {
+  const winter = new Date('2026-12-03T06:40:00Z');
+  const summer = new Date('2026-07-03T05:55:00Z');
+  assert.equal(parisOffset(winter), 1);
+  assert.equal(parisOffset(summer), 2);
+  assert.deepEqual([isPostingTime('17 5 * * *', winter), isPostingTime('17 6 * * *', winter)], [false, true]);
+  assert.deepEqual([isPostingTime('17 5 * * *', summer), isPostingTime('17 6 * * *', summer)], [true, false]);
+  // late start: the 06:17 winter run only begins at 07:30 UTC, it still posts
+  assert.equal(isPostingTime('17 6 * * *', new Date('2026-12-03T07:30:00Z')), true);
+  // DST switch day (29 March 2026, clocks change at 01:00 UTC)
+  assert.equal(isPostingTime('17 5 * * *', new Date('2026-03-29T05:17:00Z')), true);
+  // manual runs and the weekly cron are never filtered
+  assert.equal(isPostingTime('', winter), true);
+  assert.equal(isPostingTime(undefined, winter), true);
+  assert.equal(isPostingTime('0 17 * * 0', winter), true);
 });

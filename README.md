@@ -43,7 +43,7 @@ Sugar's Pet 🐾 · 12 sources · Curated by Claude · React 🔥 on your favori
 
 Every **Sunday evening** it also posts a **week in review**: the 5 stories that mattered most that week (picked by Claude, or by Hacker News points and topic variety without it), with the week's main theme. Posted stories are logged in `data/week.json` (`src/weekly.js`).
 
-No server to host: **GitHub Actions** runs it every day at 07:17 Paris time. If a feed is down, the others still go out. If Claude is unavailable, the bot falls back to a balanced pick from each section.
+No server to host: **GitHub Actions** runs it every day at 07:17 Paris time, summer and winter. If a feed is down, the others still go out. If Claude is unavailable, the bot falls back to a balanced pick from each section.
 
 ## Setup
 
