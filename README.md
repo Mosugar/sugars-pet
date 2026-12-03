@@ -68,6 +68,14 @@ DISCORD_WEBHOOK_URL=... npm start
 
 Options (environment variables): `WINDOW_HOURS` (default 30, 1–168), `MAX_ITEMS` (default 10, max 25), `CLAUDE_MODEL` (default `claude-haiku-5-5`), `AVATAR_URL` (defaults to `sugars-pet-avatar.png` in this repo), `BRIEF_LANG` (`en` or `fr`).
 
+## Reader votes (optional)
+
+Give the bot a real Discord bot account and readers can vote: stories are numbered 1️⃣–🔟, the bot adds those reactions under the brief so voting is one click, and the next morning it counts them. Votes build a score per topic and source that fades by 20% a day, and Claude gets it as a tie-breaker ("readers liked security and Cloudflare lately"). It never replaces importance (`src/votes.js`).
+
+1. [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** → **Bot** → **Reset Token** → copy it.
+2. **OAuth2 → URL Generator**: scope `bot`, permissions *View Channel*, *Read Message History*, *Add Reactions* → open the URL and add the bot to your server.
+3. Add the token as the `DISCORD_BOT_TOKEN` repository secret.
+
 ## Customise
 
 **Language:** set a repository *variable* (Settings → Secrets and variables → Actions → **Variables**) `BRIEF_LANG=fr` and the whole brief is in French, from the layout to Claude's summaries. Supported: `en` (default), `fr`. To add one, copy the `en` block in `src/i18n.js`.
