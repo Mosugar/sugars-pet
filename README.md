@@ -39,6 +39,7 @@ Sugar's Pet 🐾 · 12 sources · Curated by Claude · React 🔥 on your favori
 | Tag each story (🤖 Model, 🚀 Launch, 🧰 Tool, 📦 Open source, 🔬 Research, 🔒 Security, 💼 Business, ⚖️ Policy); without Claude, tags are guessed from the title | `src/tags.js` |
 | Pick the top story, find images (feed first, then up to 5 `og:image` lookups) | `src/select.js`, `src/images.js` |
 | Build a Components V2 message (cards, thumbnails, buttons) within Discord limits and post it through the webhook; if Discord rejects it, retry without buttons, then with classic embeds | `src/components.js`, `src/discord.js` |
+| Answer `/brief` slash commands and start the workflow on demand | `worker/` |
 | Remember posted links in `data/seen.json` and the last post time in `data/state.json` (committed by the workflow). Stories that were not picked can still come back the next day | `.github/workflows/daily-brief.yml` |
 
 Every **Sunday evening** it also posts a **week in review**: the 5 stories that mattered most that week (picked by Claude, or by Hacker News points and topic variety without it), with the week's main theme. Posted stories are logged in `data/week.json` (`src/weekly.js`).
@@ -75,6 +76,22 @@ Give the bot a real Discord bot account and readers can vote: stories are number
 1. [Discord Developer Portal](https://discord.com/developers/applications) → **New Application** → **Bot** → **Reset Token** → copy it.
 2. **OAuth2 → URL Generator**: scope `bot`, permissions *View Channel*, *Read Message History*, *Add Reactions* → open the URL and add the bot to your server.
 3. Add the token as the `DISCORD_BOT_TOKEN` repository secret.
+
+## Slash commands (optional)
+
+`/brief now`, `/brief week` and `/brief topic rust` from Discord. A tiny free **Cloudflare Worker** (`worker/`) checks Discord's signature, replies privately, and starts the GitHub workflow, so there is still no server to run. Topic briefs look at the last 3 days and don't change what the daily brief remembers. The command needs *Manage Messages* by default (change it in Server Settings → Integrations).
+
+1. Use the same Discord application as for votes. Copy its **Application ID** and **Public Key** (General Information).
+2. Create a GitHub [fine-grained token](https://github.com/settings/personal-access-tokens) for this repo only, with **Actions: Read and write**.
+3. Deploy the worker:
+   ```bash
+   cd worker
+   npx wrangler deploy
+   npx wrangler secret put DISCORD_PUBLIC_KEY
+   npx wrangler secret put GITHUB_TOKEN
+   ```
+4. Paste the worker's URL in the Developer Portal → **Interactions Endpoint URL**.
+5. Register the command once: `DISCORD_APP_ID=… DISCORD_BOT_TOKEN=… node worker/register.js`
 
 ## Customise
 
