@@ -11,6 +11,7 @@ import { guessTag } from './tags.js';
 import { updateHealth, brokenFeeds, healthAlert } from './health.js';
 import { recordWeek, lastWeek, pickWeekly } from './weekly.js';
 import { t, formatDate } from './i18n.js';
+import { isPostingTime } from './schedule.js';
 
 const SEEN_PATH = new URL('../data/seen.json', import.meta.url);
 const STATE_PATH = new URL('../data/state.json', import.meta.url);
@@ -106,6 +107,10 @@ async function main() {
       '✗ DISCORD_WEBHOOK_URL is not set. Add it in GitHub: repo Settings → Secrets and variables → Actions → New repository secret.',
     );
     process.exit(1);
+  }
+  if (!isPostingTime(process.env.SCHEDULE)) {
+    console.log(`Skipping the ${process.env.SCHEDULE} run: the other daily cron is 07:17 in Paris today.`);
+    return;
   }
   if (WEEKLY) return weekly();
 

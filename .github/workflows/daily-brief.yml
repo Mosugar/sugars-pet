@@ -2,7 +2,9 @@ name: Daily AI & dev brief
 
 on:
   schedule:
-    # 06:17 UTC = 07:17 in Paris (winter) / 08:17 (summer)
+    # 07:17 in Paris all year: 06:17 UTC in winter, 05:17 UTC in summer.
+    # Both fire; the run that is not 07:17 in Paris that day exits (src/schedule.js).
+    - cron: '17 5 * * *'
     - cron: '17 6 * * *'
     # Sundays 17:00 UTC: weekly recap
     - cron: '0 17 * * 0'
@@ -42,6 +44,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ADMIN_WEBHOOK_URL: ${{ secrets.ADMIN_WEBHOOK_URL }}
           BRIEF_LANG: ${{ vars.BRIEF_LANG }}
+          SCHEDULE: ${{ github.event.schedule }}
 
       - name: Save posted stories
         run: |
