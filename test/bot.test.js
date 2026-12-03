@@ -10,6 +10,7 @@ import { guessTag } from '../src/tags.js';
 import { envNumber } from '../src/env.js';
 import { updateHealth, brokenFeeds, healthAlert } from '../src/health.js';
 import { recordWeek, lastWeek, pickWeekly } from '../src/weekly.js';
+import { setLanguage } from '../src/i18n.js';
 
 const now = new Date('2026-12-02T06:00:00Z');
 const recent = 'Tue, 01 Dec 2026 20:00:00 GMT';
@@ -592,4 +593,36 @@ test('sendBrief opens a thread when the webhook belongs to a Forum channel', asy
 test('sendBrief without a thread name does not retry a Forum rejection', async (t) => {
   t.mock.method(globalThis, 'fetch', async () => ({ ok: false, status: 400, text: async () => '{"code": 220001, "message": "needs thread_name"}' }));
   await assert.rejects(sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs()), /220001/);
+});
+
+test('BRIEF_LANG=fr translates the layout and asks Claude to write in French', async (t) => {
+  t.after(() => setLanguage('en'));
+  setLanguage('fr');
+  const items = v2Items().map((i) => ({ ...i, tag: 'tool' }));
+  const msg = buildComponentsMessage(items, { tldr: ['Un', 'Deux'], tryIt: { item: items[1], tip: 'Essayez.' }, top: items[0], date: now, sourceCount: 12, curated: true });
+  const all = allText(msg);
+  assert.match(all, /^-# ☀️ Le brief du matin · mercredi 2 décembre\n## Aujourd'hui dans l'IA et le dev\n-# 4 articles · 2 min de lecture\n\*\*En 30 secondes\*\*/);
+  assert.match(all, /⭐ À la une/);
+  assert.match(all, /🧰 Outil · OpenAI · 🔺 500 sur HN/);
+  assert.match(all, /### 🛠️ Dev & outils/);
+  assert.match(all, /### 🎓 À tester aujourd'hui\nEssayez\.\n-# Source: /);
+  assert.match(all, /Sélection par Claude · Réagissez 🔥/);
+  assert.equal(flat(msg.components).find((c) => c.type === 2).label, "Lire l'article");
+  assert.match(buildMessage(items, { date: now }).content, /Brief IA & dev — mercredi 2 décembre/);
+
+  const bodies = [];
+  t.mock.method(globalThis, 'fetch', async (_u, init) => {
+    bodies.push(JSON.parse(init.body));
+    return { ok: true, json: async () => ({ content: [{ type: 'tool_use', input: { headline: 'H', tldr: [], picks: [] } }] }) };
+  });
+  await curateWithClaude([{ title: 'A', link: 'https://ex.com/a', source: 'S', summary: '' }], { apiKey: 'k' });
+  assert.match(bodies[0].messages[0].content, /Write the headline, tldr, every why and the tip in French\./);
+});
+
+test('unknown BRIEF_LANG falls back to English with a warning', (t) => {
+  t.after(() => setLanguage('en'));
+  const warn = t.mock.method(console, 'warn', () => {});
+  setLanguage('xx');
+  assert.equal(warn.mock.callCount(), 1);
+  assert.match(buildComponentsMessage(v2Items(), { date: now }).components[0].components[0].content, /Morning brief/);
 });

@@ -3,6 +3,7 @@
 import { CATEGORIES } from './feeds.js';
 import { shorten, escapeMd, safeUrl, AVATAR_URL } from './discord.js';
 import { tagLabel } from './tags.js';
+import { t, formatDate } from './i18n.js';
 
 export const IS_COMPONENTS_V2 = 1 << 15;
 
@@ -17,7 +18,6 @@ const TRY_COLOR = 0x22c55e;
 
 const text = (content) => ({ type: TYPE.TEXT, content });
 const relativeTime = (date) => (date ? `<t:${Math.floor(date.getTime() / 1000)}:R>` : '');
-const stories = (n) => `${n} ${n === 1 ? 'story' : 'stories'}`;
 
 // About 20 seconds per story, rounded up to the next minute.
 export const readingMinutes = (stories) => Math.max(1, Math.ceil((stories * 20) / 60));
@@ -37,7 +37,7 @@ export function textLength(components) {
 }
 
 function metaLine(item) {
-  const hn = item.hn && `🔺 ${item.hn.points} on HN`;
+  const hn = item.hn && `🔺 ${t().onHn(item.hn.points)}`;
   return [tagLabel(item), escapeMd(item.source), hn, relativeTime(item.date)].filter(Boolean).join(' · ');
 }
 
@@ -60,15 +60,15 @@ function hnLine(item) {
 
 function topStoryCard(top, { buttons }) {
   const links = [
-    { label: 'Read article', url: top.link },
-    top.hn && { label: 'HN discussion', url: top.hn.url },
+    { label: t().readArticle, url: top.link },
+    top.hn && { label: t().hnDiscussion, url: top.hn.url },
   ].filter(Boolean);
   const asButtons = buttons ? links.filter((l) => l.url.length <= LIMITS.buttonUrl) : [];
   const asMarkdown = links.filter((l) => !asButtons.includes(l));
 
   const why = blurb(top, 200);
   const meta = [metaLine(top), ...asMarkdown.map((l) => `[${l.label}](${safeUrl(l.url)})`)].join(' · ');
-  const parts = [text(`-# ⭐ Top story\n### [${escapeMd(shorten(top.title, 150))}](${safeUrl(top.link)})${why ? `\n${why}` : ''}`)];
+  const parts = [text(`-# ⭐ ${t().topStory}\n### [${escapeMd(shorten(top.title, 150))}](${safeUrl(top.link)})${why ? `\n${why}` : ''}`)];
   if (top.image) parts.push({ type: TYPE.MEDIA_GALLERY, items: [{ media: { url: top.image }, description: shorten(top.title, 200) }] });
   parts.push(text(`-# ${meta}`));
   if (asButtons.length) {
@@ -85,13 +85,12 @@ function tryItCard({ item, tip }) {
   return {
     type: TYPE.CONTAINER,
     accent_color: TRY_COLOR,
-    components: [text(`### 🎓 Try it today\n${escapeMd(shorten(tip, 300))}\n-# From: ${from}`)],
+    components: [text(`### 🎓 ${t().tryIt}\n${escapeMd(shorten(tip, 300))}\n-# ${t().from}: ${from}`)],
   };
 }
 
 function footerText({ sourceCount, sourceTotal, curated }) {
-  const sources = sourceTotal && sourceTotal !== sourceCount ? `${sourceCount}/${sourceTotal} sources` : `${sourceCount} sources`;
-  return ["-# Sugar's Pet 🐾", sources, curated && 'Curated by Claude', 'React 🔥 on your favorite'].filter(Boolean).join(' · ');
+  return ["-# Sugar's Pet 🐾", t().sources(sourceCount, sourceTotal), curated && t().curated, t().reactHint].filter(Boolean).join(' · ');
 }
 
 /**
@@ -114,14 +113,14 @@ export function buildComponentsMessage(
     buttons = true,
   } = {},
 ) {
-  const day = date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+  const day = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
   // With a TL;DR the cover lists the day's three takeaways; without one it names the top story.
   const cover = (n) =>
     [
-      `-# ☀️ Morning brief · ${day}`,
-      `## ${escapeMd(shorten(headline || 'Today in AI & dev', 150))}`,
-      `-# ${stories(n)} · ${readingMinutes(n)} min read${top && !tldr.length ? ` · Top: ${escapeMd(shorten(top.title, 50))}` : ''}`,
-      ...(tldr.length ? ['**In 30 seconds**', ...tldr.map((t) => `- ${escapeMd(shorten(t, 120))}`)] : []),
+      `-# ☀️ ${t().morningBrief} · ${day}`,
+      `## ${escapeMd(shorten(headline || t().defaultHeadline, 150))}`,
+      `-# ${t().stories(n)} · ${t().minRead(readingMinutes(n))}${top && !tldr.length ? ` · ${t().top}: ${escapeMd(shorten(top.title, 50))}` : ''}`,
+      ...(tldr.length ? [`**${t().inThirtySeconds}**`, ...tldr.map((t) => `- ${escapeMd(shorten(t, 120))}`)] : []),
     ].join('\n');
   const footer = text([footerText({ sourceCount, sourceTotal, curated }), alert && `-# ${escapeMd(alert)}`].filter(Boolean).join('\n'));
 
@@ -202,25 +201,25 @@ const WEEK_COLOR = 0xeab308;
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 function weekRange(date) {
-  const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+  const fmt = (d) => formatDate(d, { day: 'numeric', month: 'long' });
   return `${fmt(new Date(date - 6 * 24 * 3600e3))} – ${fmt(date)}`;
 }
 
 /** Sunday recap: a cover with the week's theme, then the picks ranked 1 to 5. */
 export function buildWeeklyMessage(items, { theme = '', date = new Date(), buttons = true } = {}) {
   const cover = [
-    `-# 🗓️ Week in review · ${weekRange(date)}`,
-    `## ${escapeMd(shorten(theme || 'The week in AI & dev', 150))}`,
-    `-# ${stories(items.length)} worth remembering`,
+    `-# 🗓️ ${t().weekInReview} · ${weekRange(date)}`,
+    `## ${escapeMd(shorten(theme || t().defaultTheme, 150))}`,
+    `-# ${t().worthRemembering(items.length)}`,
   ].join('\n');
   const entries = items.slice(0, 10).map((e, n) => {
-    const meta = [tagLabel(e), escapeMd(e.source), e.points && `🔺 ${e.points} on HN`].filter(Boolean).join(' · ');
+    const meta = [tagLabel(e), escapeMd(e.source), e.points && `🔺 ${t().onHn(e.points)}`].filter(Boolean).join(' · ');
     const why = e.why ? `\n${escapeMd(shorten(e.why, 200))}` : '';
     return text(`${MEDALS[n] ?? `**${n + 1}.**`} **[${escapeMd(shorten(e.title, 120))}](${safeUrl(e.link)})**${why}\n-# ${meta}`);
   });
   const first = items[0];
   const row = buttons && first && first.link.length <= LIMITS.buttonUrl
-    ? [{ type: TYPE.ACTION_ROW, components: [{ type: TYPE.BUTTON, style: LINK_BUTTON, label: 'Read the #1 story', url: first.link }] }]
+    ? [{ type: TYPE.ACTION_ROW, components: [{ type: TYPE.BUTTON, style: LINK_BUTTON, label: t().readFirst, url: first.link }] }]
     : [];
   return {
     username: "Sugar's Pet",
@@ -229,7 +228,7 @@ export function buildWeeklyMessage(items, { theme = '', date = new Date(), butto
     components: [
       { type: TYPE.CONTAINER, accent_color: WEEK_COLOR, components: [text(cover)] },
       { type: TYPE.CONTAINER, accent_color: WEEK_COLOR, components: [...entries, ...row] },
-      text("-# Sugar's Pet 🐾 · See you tomorrow morning"),
+      text(`-# Sugar's Pet 🐾 · ${t().seeYou}`),
     ],
     allowed_mentions: { parse: [] },
   };

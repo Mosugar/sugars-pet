@@ -4,11 +4,21 @@
 // filter   -> true = only keep items whose title/summary match KEYWORDS
 // sort     -> 'points' = rank by Hacker News points instead of date
 
+import { t } from './i18n.js';
+
+// `title` is read at render time so it follows BRIEF_LANG.
+const section = (key, emoji, color) => ({
+  color,
+  get title() {
+    return `${emoji} ${t().sections[key]}`;
+  },
+});
+
 export const CATEGORIES = {
-  ai: { title: '🧠 AI labs & models', color: 0x8b5cf6 },
-  dev: { title: '🛠️ Dev & tools', color: 0x10b981 },
-  news: { title: '📰 Tech news', color: 0x3b82f6 },
-  hn: { title: '🔥 Trending on Hacker News', color: 0xf97316 },
+  ai: section('ai', '🧠', 0x8b5cf6),
+  dev: section('dev', '🛠️', 0x10b981),
+  news: section('news', '📰', 0x3b82f6),
+  hn: section('hn', '🔥', 0xf97316),
 };
 
 export const FEEDS = [
