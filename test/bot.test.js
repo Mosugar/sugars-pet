@@ -712,3 +712,18 @@ test('topic briefs keep only stories with every word of the topic', () => {
   assert.deepEqual(pick('node.js'), ['5']);
   assert.equal(pick('').length, 5);
 });
+
+test('sendBrief with only a plain message still opens a thread in a Forum channel', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const bodies = [];
+  t.mock.method(globalThis, 'fetch', async (_u, init) => {
+    const body = JSON.parse(init.body);
+    bodies.push(body);
+    return body.thread_name
+      ? { ok: true, status: 200, json: async () => ({ id: '1' }) }
+      : { ok: false, status: 400, text: async () => '{"code": 220001}' };
+  });
+  const { format } = await sendBrief('https://discord.com/api/webhooks/1/abc', { legacy: { content: 'hi' } }, { threadName: '🔎 rust' });
+  assert.equal(format, 'embeds in a new thread');
+  assert.deepEqual(bodies.map((b) => b.thread_name), [undefined, '🔎 rust']);
+});
