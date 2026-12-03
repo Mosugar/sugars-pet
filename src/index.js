@@ -12,7 +12,7 @@ import { updateHealth, brokenFeeds, healthAlert } from './health.js';
 import { recordWeek, lastWeek, pickWeekly } from './weekly.js';
 import { t, formatDate } from './i18n.js';
 import { isPostingTime } from './schedule.js';
-import { voteOrder, addVoteReactions, readVotes, updateLikes, tasteHint } from './votes.js';
+import { voteOrder, shownNumbers, addVoteReactions, readVotes, updateLikes, tasteHint } from './votes.js';
 
 const SEEN_PATH = new URL('../data/seen.json', import.meta.url);
 const STATE_PATH = new URL('../data/state.json', import.meta.url);
@@ -215,8 +215,11 @@ async function main() {
   // The embeds layout has no numbers, so votes only work on the components layouts.
   if (numbers && message?.id && format.startsWith('components')) {
     try {
-      await addVoteReactions(BOT_TOKEN, message, numbers.size);
-      const stories = [...numbers].map(([item, n]) => ({ n, source: item.source, ...(item.tag && { tag: item.tag }) }));
+      const shown = shownNumbers(numbers, format === 'components' ? v2 : v2Links);
+      await addVoteReactions(BOT_TOKEN, message, shown);
+      const stories = [...numbers]
+        .filter(([, n]) => shown.includes(n))
+        .map(([item, n]) => ({ n, source: item.source, ...(item.tag && { tag: item.tag }) }));
       lastBrief = { channelId: message.channel_id, messageId: message.id, stories };
     } catch (err) {
       console.warn(`Vote reactions not added: ${err.message}`);

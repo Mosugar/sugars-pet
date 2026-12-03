@@ -26,9 +26,15 @@ async function discord(token, method, path) {
   return res.status === 204 ? null : res.json();
 }
 
-// Add 1️⃣…N️⃣ under the brief. Discord allows about 4 reactions a second.
-export async function addVoteReactions(token, { channel_id: channel, id }, count, { delayMs = 300 } = {}) {
-  for (const emoji of KEYCAPS.slice(0, count)) {
+// The numbers that made it into the posted layout (a story that didn't fit has none).
+export const shownNumbers = (numbers, payload) => {
+  const text = JSON.stringify(payload.components);
+  return [...numbers.values()].filter((n) => text.includes(KEYCAPS[n - 1]));
+};
+
+// Add the number reactions under the brief. Discord allows about 4 reactions a second.
+export async function addVoteReactions(token, { channel_id: channel, id }, shown, { delayMs = 300 } = {}) {
+  for (const emoji of shown.map((n) => KEYCAPS[n - 1])) {
     await discord(token, 'PUT', `/channels/${channel}/messages/${id}/reactions/${encodeURIComponent(emoji)}/@me`);
     await new Promise((r) => setTimeout(r, delayMs));
   }

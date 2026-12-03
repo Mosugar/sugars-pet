@@ -12,7 +12,7 @@ import { updateHealth, brokenFeeds, healthAlert } from '../src/health.js';
 import { recordWeek, lastWeek, pickWeekly } from '../src/weekly.js';
 import { setLanguage } from '../src/i18n.js';
 import { isPostingTime, parisOffset } from '../src/schedule.js';
-import { KEYCAPS, voteOrder, addVoteReactions, readVotes, updateLikes, tasteHint } from '../src/votes.js';
+import { KEYCAPS, voteOrder, shownNumbers, addVoteReactions, readVotes, updateLikes, tasteHint } from '../src/votes.js';
 
 const now = new Date('2026-12-02T06:00:00Z');
 const recent = 'Tue, 01 Dec 2026 20:00:00 GMT';
@@ -662,6 +662,8 @@ test('votes: stories are numbered in reading order and the footer asks for a num
   assert.match(all, /^- 4️⃣ \[Show HN: A thing\]/m);
   assert.match(msg.components.at(-1).content, /Vote with your favorite's number$/);
   assert.doesNotMatch(allText(buildComponentsMessage(items, { top: items[0], date: now })), /1️⃣/);
+  assert.deepEqual(shownNumbers(numbers, msg), [1, 2, 3, 4]);
+  assert.deepEqual(shownNumbers(numbers, { components: [{ type: 10, content: '1️⃣ only' }] }), [1]);
   assert.equal(voteOrder(Array.from({ length: 14 }, (_, i) => ({ category: 'ai', title: `${i}` })), null).length, 10);
 });
 
@@ -676,7 +678,7 @@ test('votes: the bot adds the number reactions, then reads them back without its
       json: async () => ({ reactions: [{ emoji: { name: '1️⃣' }, count: 4, me: true }, { emoji: { name: '🔥' }, count: 9 }, { emoji: { name: '3️⃣' }, count: 1, me: false }] }),
     };
   });
-  await addVoteReactions('tok', { channel_id: '7', id: '42' }, 3, { delayMs: 0 });
+  await addVoteReactions('tok', { channel_id: '7', id: '42' }, [1, 2, 3], { delayMs: 0 });
   assert.deepEqual(calls.map((c) => c[0]), ['PUT', 'PUT', 'PUT']);
   assert.equal(calls[1][1], `https://discord.com/api/v10/channels/7/messages/42/reactions/${encodeURIComponent('2️⃣')}/@me`);
   assert.equal(calls[0][2], 'Bot tok');
