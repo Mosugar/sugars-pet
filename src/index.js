@@ -10,6 +10,7 @@ import { envNumber } from './env.js';
 import { guessTag } from './tags.js';
 import { updateHealth, brokenFeeds, healthAlert } from './health.js';
 import { recordWeek, lastWeek, pickWeekly } from './weekly.js';
+import { t, formatDate } from './i18n.js';
 
 const SEEN_PATH = new URL('../data/seen.json', import.meta.url);
 const STATE_PATH = new URL('../data/state.json', import.meta.url);
@@ -59,7 +60,7 @@ function balance(items, max) {
 }
 
 // "Thu 3 Dec": short enough to leave room for the headline in a thread title.
-const parisDay = (date) => date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Paris' });
+const parisDay = (date) => formatDate(date, { weekday: 'short', day: 'numeric', month: 'short' });
 const writeJson = (path, data) => fs.writeFile(path, `${JSON.stringify(data, null, 2)}\n`);
 const saveState = (state) => writeJson(STATE_PATH, state);
 
@@ -94,7 +95,7 @@ async function weekly() {
   const v2 = buildWeeklyMessage(picks, { theme });
   if (DRY_RUN) return output(v2);
   const v2Links = buildWeeklyMessage(picks, { theme, buttons: false });
-  const threadName = `🗓️ Week in review · ${parisDay(new Date())}`;
+  const threadName = `🗓️ ${t().weekInReview} · ${parisDay(new Date())}`;
   const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy: buildWeeklyLegacy(picks, { theme }) }, { threadName });
   console.log(`Posted the weekly recap as ${format}`);
 }
@@ -177,7 +178,7 @@ async function main() {
 
   if (DRY_RUN) return output(v2);
 
-  const threadName = `☀️ ${parisDay(new Date())} · ${headline || 'AI & dev brief'}`;
+  const threadName = `☀️ ${parisDay(new Date())} · ${headline || t().briefTitle}`;
   const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy }, { threadName });
   console.log(`Posted ${chosen.length} stories to Discord as ${format}`);
 
