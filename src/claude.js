@@ -3,6 +3,7 @@
 // a 3-point TL;DR of the day and one hands-on "try it" tip.
 // Without a key the bot still works and uses the feed summaries instead.
 import { TAGS } from './tags.js';
+import { t } from './i18n.js';
 
 const MODEL = process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
 const RETRYABLE = new Set([429, 500, 502, 503, 504, 529]);
@@ -53,6 +54,9 @@ const TOOL = {
     required: ['headline', 'tldr', 'picks'],
   },
 };
+
+// Claude writes in the brief's language; titles stay as published.
+const inLanguage = (fields) => (t().language === 'English' ? '' : `\nWrite ${fields} in ${t().language}. Keep product names in English.`);
 
 const hoursAgo = (date, now) => (date ? Math.max(0, Math.round((now - date.getTime()) / 3600e3)) : undefined);
 
@@ -107,7 +111,7 @@ export async function curateWithClaude(items, { apiKey = process.env.ANTHROPIC_A
       messages: [
         {
           role: 'user',
-          content: `Today is ${today}. Pick at most ${maxPicks} stories from this list, best first:\n${JSON.stringify(list)}`,
+          content: `Today is ${today}. Pick at most ${maxPicks} stories from this list, best first:\n${JSON.stringify(list)}${inLanguage('the headline, tldr, every why and the tip')}`,
         },
       ],
     },
@@ -175,7 +179,7 @@ export async function recapWithClaude(entries, { apiKey = process.env.ANTHROPIC_
       system: RECAP_SYSTEM,
       tools: [RECAP_TOOL],
       tool_choice: { type: 'tool', name: RECAP_TOOL.name },
-      messages: [{ role: 'user', content: `Pick at most ${max} stories:\n${JSON.stringify(list)}` }],
+      messages: [{ role: 'user', content: `Pick at most ${max} stories:\n${JSON.stringify(list)}${inLanguage('the theme and every why')}` }],
     },
     apiKey,
   );

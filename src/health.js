@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 // Track when each feed last worked, so a source that has been broken for days
 // is reported instead of silently missing from every brief.
 
@@ -29,7 +31,7 @@ export function brokenFeeds(health, now = new Date(), hours = DOWN_AFTER_HOURS) 
 export function healthAlert(broken) {
   if (!broken.length) return '';
   // At most 4 names, so a bad network day can't flood the footer or cut a timestamp in half.
-  const shown = broken.slice(0, 4).map((b) => `${b.name} (since <t:${Math.floor(b.since.getTime() / 1000)}:R>)`);
-  const more = broken.length > shown.length ? ` and ${broken.length - shown.length} more` : '';
-  return `⚠ Feed${broken.length > 1 ? 's' : ''} down: ${shown.join(', ')}${more}`;
+  const shown = broken.slice(0, 4).map((b) => `${b.name} (${t().since} <t:${Math.floor(b.since.getTime() / 1000)}:R>)`);
+  const more = broken.length > shown.length ? ` ${t().andMore(broken.length - shown.length)}` : '';
+  return `⚠ ${t().feedsDown(broken.length)}: ${shown.join(', ')}${more}`;
 }

@@ -1,4 +1,5 @@
 import { CATEGORIES } from './feeds.js';
+import { t, formatDate } from './i18n.js';
 
 // Discord limits: 4096 chars per embed description, 10 embeds, 6000 chars per message.
 const MAX_DESCRIPTION = 4096;
@@ -26,20 +27,20 @@ export function shorten(s, n, { sentence = false } = {}) {
 export const escapeMd = (s) => s.replace(/([\[\]*_`~|])/g, '\\$1');
 // Parentheses in a URL would close the markdown link early.
 export const safeUrl = (url) => url.replace(/\(/g, '%28').replace(/\)/g, '%29');
-const footerText = (n) => `Sugar's Pet 🐾 · ${n} ${n === 1 ? 'story' : 'stories'}`;
+const footerText = (n) => `Sugar's Pet 🐾 · ${t().stories(n)}`;
 
 function line(item) {
   const blurb = item.why || shorten(item.summary || '', 160, { sentence: true });
   const title = escapeMd(shorten(item.title, 120));
   const hn = item.hn
-    ? `\n🔺 ${item.hn.points} points · ${item.hn.comments} comments · [discussion](${safeUrl(item.hn.url)})`
+    ? `\n🔺 ${item.hn.points} ${t().points} · ${item.hn.comments} ${t().comments} · [${t().discussion}](${safeUrl(item.hn.url)})`
     : '';
   return `**[${title}](${safeUrl(item.link)})**\n${blurb ? `${escapeMd(blurb)} ` : ''}*— ${escapeMd(item.source)}*${hn}`;
 }
 
 export function buildMessage(items, { headline = '', date = new Date() } = {}) {
-  const day = date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
-  const content = [`☀️ **AI & dev brief — ${day}**`, headline && `> ${headline}`].filter(Boolean).join('\n');
+  const day = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });
+  const content = [`☀️ **${t().briefTitle} — ${day}**`, headline && `> ${headline}`].filter(Boolean).join('\n');
 
   // Reserve room for the longest footer we could need (the count only shrinks).
   let total = content.length + footerText(items.length).length;
@@ -151,6 +152,6 @@ async function sendLayouts(webhookUrl, { v2, v2Links, legacy }) {
 // Plain-text weekly recap for when Discord rejects the Components V2 layout.
 export function buildWeeklyLegacy(items, { theme = '' } = {}) {
   const lines = items.map((e, n) => `**${n + 1}. [${escapeMd(shorten(e.title, 100))}](<${safeUrl(e.link)}>)**${e.why ? `\n${escapeMd(shorten(e.why, 160))}` : ''}`);
-  const content = shorten([`🗓️ **Week in review**${theme ? ` — ${escapeMd(theme)}` : ''}`, ...lines].join('\n\n'), 2000);
+  const content = shorten([`🗓️ **${t().weekInReview}**${theme ? ` — ${escapeMd(theme)}` : ''}`, ...lines].join('\n\n'), 2000);
   return { username: "Sugar's Pet", avatar_url: AVATAR_URL, content, allowed_mentions: { parse: [] } };
 }
