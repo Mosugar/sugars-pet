@@ -2,16 +2,18 @@ import fs from 'node:fs/promises';
 import { FEEDS, CATEGORIES } from './feeds.js';
 import { parseFeed, cleanGoogleNews, parseHackerNews } from './parse.js';
 import { selectItems, pickTopStory, catchUpWindow } from './select.js';
-import { curateWithClaude } from './claude.js';
-import { buildMessage, sendBrief, postToDiscord } from './discord.js';
-import { buildComponentsMessage, countComponents, textLength } from './components.js';
+import { curateWithClaude, recapWithClaude } from './claude.js';
+import { buildMessage, sendBrief, postToDiscord, buildWeeklyLegacy } from './discord.js';
+import { buildComponentsMessage, buildWeeklyMessage, countComponents, textLength } from './components.js';
 import { fillImages } from './images.js';
 import { envNumber } from './env.js';
 import { guessTag } from './tags.js';
 import { updateHealth, brokenFeeds, healthAlert } from './health.js';
+import { recordWeek, lastWeek, pickWeekly } from './weekly.js';
 
 const SEEN_PATH = new URL('../data/seen.json', import.meta.url);
 const STATE_PATH = new URL('../data/state.json', import.meta.url);
+const WEEK_PATH = new URL('../data/week.json', import.meta.url);
 const PREVIEW_PATH = new URL('../preview.json', import.meta.url);
 const WEBHOOK = process.env.DISCORD_WEBHOOK_URL?.trim();
 // Optional private channel for maintenance alerts; without it they go in the brief's footer.
@@ -20,6 +22,7 @@ const DRY_RUN_FLAG = process.argv.includes('--dry-run');
 // Without a webhook we only dry-run locally; in CI a missing secret is an error (see main).
 const DRY_RUN = DRY_RUN_FLAG || !WEBHOOK;
 const PREVIEW = process.argv.includes('--preview');
+const WEEKLY = process.argv.includes('--weekly');
 const WINDOW_HOURS = envNumber('WINDOW_HOURS', 30, { min: 1, max: 168 });
 const MAX_ITEMS = envNumber('MAX_ITEMS', 10, { min: 1, max: 25, integer: true });
 const KEEP_SEEN = 1500;
@@ -55,7 +58,43 @@ function balance(items, max) {
   return out;
 }
 
-const saveState = (state) => fs.writeFile(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`);
+const writeJson = (path, data) => fs.writeFile(path, `${JSON.stringify(data, null, 2)}\n`);
+const saveState = (state) => writeJson(STATE_PATH, state);
+
+async function output(payload) {
+  const size = `${countComponents(payload.components)} components, ${textLength(payload.components)} text chars`;
+  if (PREVIEW) {
+    await writeJson(PREVIEW_PATH, payload);
+    console.log(`\nPreview written to preview.json (${size}). Nothing was posted.`);
+  } else {
+    console.log(`\n--- DRY RUN (no webhook set or --dry-run) · ${size} ---`);
+    console.log(JSON.stringify(payload, null, 2));
+  }
+}
+
+async function weekly() {
+  const entries = lastWeek(await readJson(WEEK_PATH, []));
+  if (!entries.length) {
+    console.log('No stories posted this week — no recap sent.');
+    return;
+  }
+  let theme = '';
+  let picks = null;
+  try {
+    const recap = await recapWithClaude(entries);
+    if (recap?.items.length) ({ theme, items: picks } = recap);
+  } catch (err) {
+    console.warn(`Claude recap skipped: ${err.message}`);
+  }
+  picks ??= pickWeekly(entries);
+  console.log(`Weekly recap: ${picks.length} of ${entries.length} stories`);
+
+  const v2 = buildWeeklyMessage(picks, { theme });
+  if (DRY_RUN) return output(v2);
+  const v2Links = buildWeeklyMessage(picks, { theme, buttons: false });
+  const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy: buildWeeklyLegacy(picks, { theme }) });
+  console.log(`Posted the weekly recap as ${format}`);
+}
 
 async function main() {
   if (!WEBHOOK && process.env.CI && !DRY_RUN_FLAG) {
@@ -64,6 +103,7 @@ async function main() {
     );
     process.exit(1);
   }
+  if (WEEKLY) return weekly();
 
   const results = await Promise.allSettled(FEEDS.map(fetchFeed));
   const feedResults = [];
@@ -132,17 +172,7 @@ async function main() {
   const v2Links = buildComponentsMessage(chosen, { ...options, buttons: false });
   const legacy = buildMessage(chosen, { headline });
 
-  if (DRY_RUN) {
-    const size = `${countComponents(v2.components)} components, ${textLength(v2.components)} text chars`;
-    if (PREVIEW) {
-      await fs.writeFile(PREVIEW_PATH, `${JSON.stringify(v2, null, 2)}\n`);
-      console.log(`\nPreview written to preview.json (${size}). Nothing was posted.`);
-    } else {
-      console.log(`\n--- DRY RUN (no webhook set or --dry-run) · ${size} ---`);
-      console.log(JSON.stringify(v2, null, 2));
-    }
-    return;
-  }
+  if (DRY_RUN) return output(v2);
 
   const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy });
   console.log(`Posted ${chosen.length} stories to Discord as ${format}`);
@@ -151,7 +181,8 @@ async function main() {
   // they are inside the window, so a quiet day can still surface them tomorrow.
   const keys = chosen.flatMap((i) => [i.key, ...(i.aliases ?? [])]);
   const updated = [...new Set([...keys, ...seen])].slice(0, KEEP_SEEN);
-  await fs.writeFile(SEEN_PATH, `${JSON.stringify(updated, null, 2)}\n`);
+  await writeJson(SEEN_PATH, updated);
+  await writeJson(WEEK_PATH, recordWeek(await readJson(WEEK_PATH, []), chosen));
   await saveState({ ...state, lastRun: new Date().toISOString(), feeds });
 
   if (alert && ADMIN_WEBHOOK) {
