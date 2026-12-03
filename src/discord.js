@@ -124,3 +124,10 @@ export async function sendBrief(webhookUrl, { v2, v2Links, legacy }) {
     }
   }
 }
+
+// Plain-text weekly recap for when Discord rejects the Components V2 layout.
+export function buildWeeklyLegacy(items, { theme = '' } = {}) {
+  const lines = items.map((e, n) => `**${n + 1}. [${escapeMd(shorten(e.title, 100))}](<${safeUrl(e.link)}>)**${e.why ? `\n${escapeMd(shorten(e.why, 160))}` : ''}`);
+  const content = shorten([`🗓️ **Week in review**${theme ? ` — ${escapeMd(theme)}` : ''}`, ...lines].join('\n\n'), 2000);
+  return { username: "Sugar's Pet", avatar_url: AVATAR_URL, content, allowed_mentions: { parse: [] } };
+}

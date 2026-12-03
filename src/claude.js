@@ -137,3 +137,57 @@ export async function curateWithClaude(items, { apiKey = process.env.ANTHROPIC_A
     items: picks,
   };
 }
+
+const RECAP_SYSTEM = `You write the Sunday recap of a week of AI & software-dev news for a Discord server of young developers and students.
+From the stories posted this week, pick the ones that will still matter in a month: things developers can use, real shifts in how software is built, major launches. Prefer variety over five stories on one topic.
+- theme: one sentence naming the week's main trend, plain English, no hype, no emojis.
+- why: for each pick, ONE sentence (max 25 words) on why it mattered this week, written with hindsight, not restating the title.
+Call the publish_recap tool with your answer.`;
+
+const RECAP_TOOL = {
+  name: 'publish_recap',
+  description: 'Publish the weekly recap.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      theme: { type: 'string' },
+      picks: {
+        type: 'array',
+        description: 'Most important first.',
+        items: {
+          type: 'object',
+          properties: { id: { type: 'integer' }, why: { type: 'string' } },
+          required: ['id', 'why'],
+        },
+      },
+    },
+    required: ['theme', 'picks'],
+  },
+};
+
+export async function recapWithClaude(entries, { apiKey = process.env.ANTHROPIC_API_KEY, max = 5 } = {}) {
+  if (!apiKey || entries.length === 0) return null;
+  const list = entries.map((e, id) => ({ id, source: e.source, tag: e.tag, title: e.title, note: e.why, hn_points: e.points }));
+  const data = await callClaude(
+    {
+      model: MODEL,
+      max_tokens: 1200,
+      system: RECAP_SYSTEM,
+      tools: [RECAP_TOOL],
+      tool_choice: { type: 'tool', name: RECAP_TOOL.name },
+      messages: [{ role: 'user', content: `Pick at most ${max} stories:\n${JSON.stringify(list)}` }],
+    },
+    apiKey,
+  );
+  const json = readAnswer(data);
+  const used = new Set();
+  const picks = (json.picks ?? [])
+    .filter((p) => {
+      if (!Number.isInteger(p.id) || !entries[p.id] || used.has(p.id)) return false;
+      used.add(p.id);
+      return true;
+    })
+    .slice(0, max)
+    .map((p) => ({ ...entries[p.id], why: String(p.why ?? '').trim() || entries[p.id].why }));
+  return { theme: String(json.theme ?? '').trim(), items: picks };
+}
