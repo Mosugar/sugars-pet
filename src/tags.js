@@ -1,14 +1,23 @@
 // Story tags shown as a small badge on each story. Claude picks one per story;
 // without Claude, guessTag() picks one from keywords in the title.
+import { t } from './i18n.js';
+
+// `label` is read at render time so it follows BRIEF_LANG.
+const tag = (key, emoji) => ({
+  get label() {
+    return `${emoji} ${t().tags[key]}`;
+  },
+});
+
 export const TAGS = {
-  model: { label: '🤖 Model' },
-  launch: { label: '🚀 Launch' },
-  tool: { label: '🧰 Tool' },
-  'open-source': { label: '📦 Open source' },
-  research: { label: '🔬 Research' },
-  security: { label: '🔒 Security' },
-  business: { label: '💼 Business' },
-  policy: { label: '⚖️ Policy' },
+  model: tag('model', '🤖'),
+  launch: tag('launch', '🚀'),
+  tool: tag('tool', '🧰'),
+  'open-source': tag('open-source', '📦'),
+  research: tag('research', '🔬'),
+  security: tag('security', '🔒'),
+  business: tag('business', '💼'),
+  policy: tag('policy', '⚖️'),
 };
 
 // First match wins, so the more specific tags come first.
