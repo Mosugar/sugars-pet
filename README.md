@@ -50,6 +50,7 @@ No server to host: **GitHub Actions** runs it every day at 07:17 Paris time. If 
 3. In GitHub: repo **Settings → Secrets and variables → Actions → New repository secret**
    - `DISCORD_WEBHOOK_URL` = the webhook URL (required)
    - `ANTHROPIC_API_KEY` = a Claude API key from console.anthropic.com (optional, for the smart summaries)
+   - `ADMIN_WEBHOOK_URL` = a webhook for a private channel (optional). When a source has been failing for more than 36 h, the alert goes there instead of in the brief's footer
 4. **Actions** tab → *Daily AI & dev brief* → **Run workflow** to test it right away.
 
 ## Run locally
