@@ -58,6 +58,8 @@ function balance(items, max) {
   return out;
 }
 
+// "Thu 3 Dec": short enough to leave room for the headline in a thread title.
+const parisDay = (date) => date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Paris' });
 const writeJson = (path, data) => fs.writeFile(path, `${JSON.stringify(data, null, 2)}\n`);
 const saveState = (state) => writeJson(STATE_PATH, state);
 
@@ -92,7 +94,8 @@ async function weekly() {
   const v2 = buildWeeklyMessage(picks, { theme });
   if (DRY_RUN) return output(v2);
   const v2Links = buildWeeklyMessage(picks, { theme, buttons: false });
-  const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy: buildWeeklyLegacy(picks, { theme }) });
+  const threadName = `🗓️ Week in review · ${parisDay(new Date())}`;
+  const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy: buildWeeklyLegacy(picks, { theme }) }, { threadName });
   console.log(`Posted the weekly recap as ${format}`);
 }
 
@@ -174,7 +177,8 @@ async function main() {
 
   if (DRY_RUN) return output(v2);
 
-  const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy });
+  const threadName = `☀️ ${parisDay(new Date())} · ${headline || 'AI & dev brief'}`;
+  const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy }, { threadName });
   console.log(`Posted ${chosen.length} stories to Discord as ${format}`);
 
   // Remember what was posted. Stories that were not picked stay eligible while
