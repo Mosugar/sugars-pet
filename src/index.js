@@ -12,6 +12,7 @@ import { updateHealth, brokenFeeds, healthAlert } from './health.js';
 import { recordWeek, lastWeek, pickWeekly } from './weekly.js';
 import { t, formatDate } from './i18n.js';
 import { isPostingTime } from './schedule.js';
+import { voteOrder, addVoteReactions, readVotes, updateLikes, tasteHint } from './votes.js';
 
 const SEEN_PATH = new URL('../data/seen.json', import.meta.url);
 const STATE_PATH = new URL('../data/state.json', import.meta.url);
@@ -20,6 +21,8 @@ const PREVIEW_PATH = new URL('../preview.json', import.meta.url);
 const WEBHOOK = process.env.DISCORD_WEBHOOK_URL?.trim();
 // Optional private channel for maintenance alerts; without it they go in the brief's footer.
 const ADMIN_WEBHOOK = process.env.ADMIN_WEBHOOK_URL?.trim();
+// Optional: a bot in the server, so readers can vote with number reactions (src/votes.js).
+const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN?.trim();
 const DRY_RUN_FLAG = process.argv.includes('--dry-run');
 // Without a webhook we only dry-run locally; in CI a missing secret is an error (see main).
 const DRY_RUN = DRY_RUN_FLAG || !WEBHOOK;
@@ -97,7 +100,7 @@ async function weekly() {
   if (DRY_RUN) return output(v2);
   const v2Links = buildWeeklyMessage(picks, { theme, buttons: false });
   const threadName = `🗓️ ${t().weekInReview} · ${parisDay(new Date())}`;
-  const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy: buildWeeklyLegacy(picks, { theme }) }, { threadName });
+  const { format } = await sendBrief(WEBHOOK, { v2, v2Links, legacy: buildWeeklyLegacy(picks, { theme }) }, { threadName });
   console.log(`Posted the weekly recap as ${format}`);
 }
 
@@ -133,13 +136,27 @@ async function main() {
   const feeds = updateHealth(state.feeds, results.map((r, i) => ({ name: FEEDS[i].name, ok: r.status === 'fulfilled' })));
   const alert = healthAlert(brokenFeeds(feeds));
   if (alert) console.warn(alert);
+
+  // Count yesterday's votes once, then forget that message.
+  let { likes, lastBrief } = state;
+  if (BOT_TOKEN && lastBrief && !DRY_RUN) {
+    try {
+      const votes = await readVotes(BOT_TOKEN, lastBrief);
+      likes = updateLikes(likes, lastBrief.stories, votes);
+      lastBrief = undefined;
+      console.log(`Votes on the last brief: ${JSON.stringify(votes)}`);
+    } catch (err) {
+      console.warn(`Votes not read: ${err.message}`);
+    }
+  }
+  const taste = tasteHint(likes);
   const windowHours = catchUpWindow(WINDOW_HOURS, state.lastRun);
   if (windowHours !== WINDOW_HOURS) console.log(`Last post was ${state.lastRun}: looking back ${windowHours} h`);
   const candidates = selectItems(feedResults, { seen, windowHours });
   console.log(`${candidates.length} fresh candidates`);
   if (!candidates.length) {
     console.log('Nothing new today — no message sent.');
-    if (!DRY_RUN) await saveState({ ...state, feeds });
+    if (!DRY_RUN) await saveState({ ...state, feeds, likes, lastBrief });
     return;
   }
 
@@ -150,7 +167,7 @@ async function main() {
   let curated = false;
   if (!process.env.ANTHROPIC_API_KEY) console.warn('⚠ ANTHROPIC_API_KEY is not set: posting without Claude curation');
   try {
-    const picks = await curateWithClaude(candidates, { maxPicks: MAX_ITEMS });
+    const picks = await curateWithClaude(candidates, { maxPicks: MAX_ITEMS, taste });
     if (picks?.items.length) {
       ({ headline, tldr, tryIt } = picks);
       chosen = picks.items;
@@ -167,7 +184,9 @@ async function main() {
   await fillImages(chosen, { top });
   console.log(`Top story: ${top.title} · images: ${chosen.filter((i) => i.image).length}/${chosen.length}`);
 
+  const numbers = BOT_TOKEN ? new Map(voteOrder(chosen, top).map((item, i) => [item, i + 1])) : null;
   const options = {
+    numbers,
     headline,
     tldr,
     tryIt,
@@ -184,7 +203,7 @@ async function main() {
   if (DRY_RUN) return output(v2);
 
   const threadName = `☀️ ${parisDay(new Date())} · ${headline || t().briefTitle}`;
-  const format = await sendBrief(WEBHOOK, { v2, v2Links, legacy }, { threadName });
+  const { format, message } = await sendBrief(WEBHOOK, { v2, v2Links, legacy }, { threadName });
   console.log(`Posted ${chosen.length} stories to Discord as ${format}`);
 
   // Remember what was posted. Stories that were not picked stay eligible while
@@ -193,7 +212,17 @@ async function main() {
   const updated = [...new Set([...keys, ...seen])].slice(0, KEEP_SEEN);
   await writeJson(SEEN_PATH, updated);
   await writeJson(WEEK_PATH, recordWeek(await readJson(WEEK_PATH, []), chosen));
-  await saveState({ ...state, lastRun: new Date().toISOString(), feeds });
+  // The embeds layout has no numbers, so votes only work on the components layouts.
+  if (numbers && message?.id && format.startsWith('components')) {
+    try {
+      await addVoteReactions(BOT_TOKEN, message, numbers.size);
+      const stories = [...numbers].map(([item, n]) => ({ n, source: item.source, ...(item.tag && { tag: item.tag }) }));
+      lastBrief = { channelId: message.channel_id, messageId: message.id, stories };
+    } catch (err) {
+      console.warn(`Vote reactions not added: ${err.message}`);
+    }
+  }
+  await saveState({ ...state, lastRun: new Date().toISOString(), feeds, likes, lastBrief });
 
   if (alert && ADMIN_WEBHOOK) {
     await postToDiscord(ADMIN_WEBHOOK, { username: "Sugar's Pet", content: alert, allowed_mentions: { parse: [] } }).catch((err) =>
