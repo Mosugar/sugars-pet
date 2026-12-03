@@ -159,7 +159,9 @@ async function main() {
   console.log(`${candidates.length} fresh candidates${TOPIC ? ` about "${TOPIC}"` : ''}`);
   if (!candidates.length && TOPIC) {
     console.log(`Nothing about "${TOPIC}".`);
-    if (!DRY_RUN) await postToDiscord(WEBHOOK, { username: "Sugar's Pet", content: `🐾 ${t().nothingAbout(escapeMd(TOPIC))}`, allowed_mentions: { parse: [] } });
+    // Through sendBrief, so it also works in a Forum channel.
+    const legacy = { username: "Sugar's Pet", content: `🐾 ${t().nothingAbout(escapeMd(TOPIC))}`, allowed_mentions: { parse: [] } };
+    if (!DRY_RUN) await sendBrief(WEBHOOK, { legacy }, { threadName: `🔎 ${TOPIC}` });
     return;
   }
   if (!candidates.length) {
