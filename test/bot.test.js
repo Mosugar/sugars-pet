@@ -571,3 +571,25 @@ test('weekly message: cover with the date range, medals, then numbers', () => {
   assert.ok(!buildWeeklyMessage(items, { buttons: false }).components[1].components.some((c) => c.type === 1));
   assert.ok(buildWeeklyLegacy(items, { theme: 'T' }).content.length <= 2000);
 });
+
+test('sendBrief opens a thread when the webhook belongs to a Forum channel', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push(body);
+    const ok = Boolean(body.thread_name);
+    const text = JSON.stringify({ message: 'Webhooks posted to forum channels must have a thread_name or thread_id', code: 220001 });
+    return { ok, status: ok ? 204 : 400, text: async () => text, json: async () => ({}) };
+  });
+  const format = await sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs(), { threadName: `☀️ Thu 3 Dec · ${'Long headline '.repeat(10)}` });
+  assert.equal(format, 'components in a new thread');
+  assert.equal(calls.length, 2); // no pointless layout fallbacks in between
+  assert.equal(calls[0].thread_name, undefined);
+  assert.ok(calls[1].thread_name.startsWith('☀️ Thu 3 Dec · Long headline') && calls[1].thread_name.length <= 100);
+});
+
+test('sendBrief without a thread name does not retry a Forum rejection', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: false, status: 400, text: async () => '{"code": 220001, "message": "needs thread_name"}' }));
+  await assert.rejects(sendBrief('https://discord.com/api/webhooks/1/abc', sendInputs()), /220001/);
+});
