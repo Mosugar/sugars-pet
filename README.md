@@ -70,6 +70,6 @@ Add or remove sources in `src/feeds.js`: each feed has a `category` (section), a
 
 ## Tech
 
-Node.js 20+ (native `fetch`, `node:test`), one dependency (`fast-xml-parser`), GitHub Actions cron, Discord webhooks, Anthropic Messages API.
+Node.js 22+ (native `fetch`, `node:test`), one dependency (`fast-xml-parser`), GitHub Actions cron, Discord webhooks, Anthropic Messages API.
 
 MIT © Mohamed Sekkar
