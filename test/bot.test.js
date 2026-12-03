@@ -695,3 +695,35 @@ test('votes: scores fade by 20% a day and turn into a hint for Claude', () => {
   assert.equal(tasteHint(undefined), '');
   assert.deepEqual(updateLikes({ tags: { old: 0.1 }, sources: {} }, [], {}), { tags: {}, sources: {} });
 });
+
+test('topic briefs keep only stories with every word of the topic', () => {
+  const feed = { name: 'F', category: 'dev', maxItems: 5 };
+  const date = new Date(recent);
+  const items = [
+    { title: 'Rust 2.0 ships a new compiler', link: 'https://ex.com/1', summary: '', date },
+    { title: 'Trust and safety at scale', link: 'https://ex.com/2', summary: '', date },
+    { title: 'Go 1.30', link: 'https://ex.com/3', summary: 'Faster than Rust, with a new compiler', date },
+    { title: 'Rust in the kernel', link: 'https://ex.com/4', summary: '', date },
+    { title: 'Node.js 26 is out', link: 'https://ex.com/5', summary: '', date },
+  ];
+  const pick = (topic) => selectItems([{ feed, items }], { seen: [], now, topic }).map((i) => i.link.slice(-1));
+  assert.deepEqual(pick('rust'), ['1', '3', '4']);
+  assert.deepEqual(pick('Rust  compiler'), ['1', '3']);
+  assert.deepEqual(pick('node.js'), ['5']);
+  assert.equal(pick('').length, 5);
+});
+
+test('sendBrief with only a plain message still opens a thread in a Forum channel', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const bodies = [];
+  t.mock.method(globalThis, 'fetch', async (_u, init) => {
+    const body = JSON.parse(init.body);
+    bodies.push(body);
+    return body.thread_name
+      ? { ok: true, status: 200, json: async () => ({ id: '1' }) }
+      : { ok: false, status: 400, text: async () => '{"code": 220001}' };
+  });
+  const { format } = await sendBrief('https://discord.com/api/webhooks/1/abc', { legacy: { content: 'hi' } }, { threadName: '🔎 rust' });
+  assert.equal(format, 'embeds in a new thread');
+  assert.deepEqual(bodies.map((b) => b.thread_name), [undefined, '🔎 rust']);
+});

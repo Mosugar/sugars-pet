@@ -15,6 +15,10 @@ on:
         type: choice
         options: [daily, weekly]
         default: daily
+      topic:
+        description: Only stories about this topic (optional, e.g. rust)
+        type: string
+        required: false
 
 permissions:
   contents: write # to save data/seen.json so stories are never posted twice
@@ -46,6 +50,7 @@ jobs:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           BRIEF_LANG: ${{ vars.BRIEF_LANG }}
           SCHEDULE: ${{ github.event.schedule }}
+          TOPIC: ${{ inputs.topic }}
 
       - name: Save posted stories
         run: |
