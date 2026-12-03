@@ -197,3 +197,40 @@ export function buildComponentsMessage(
     allowed_mentions: { parse: [] },
   };
 }
+
+const WEEK_COLOR = 0xeab308;
+const MEDALS = ['🥇', '🥈', '🥉'];
+
+function weekRange(date) {
+  const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+  return `${fmt(new Date(date - 6 * 24 * 3600e3))} – ${fmt(date)}`;
+}
+
+/** Sunday recap: a cover with the week's theme, then the picks ranked 1 to 5. */
+export function buildWeeklyMessage(items, { theme = '', date = new Date(), buttons = true } = {}) {
+  const cover = [
+    `-# 🗓️ Week in review · ${weekRange(date)}`,
+    `## ${escapeMd(shorten(theme || 'The week in AI & dev', 150))}`,
+    `-# ${stories(items.length)} worth remembering`,
+  ].join('\n');
+  const entries = items.slice(0, 10).map((e, n) => {
+    const meta = [tagLabel(e), escapeMd(e.source), e.points && `🔺 ${e.points} on HN`].filter(Boolean).join(' · ');
+    const why = e.why ? `\n${escapeMd(shorten(e.why, 200))}` : '';
+    return text(`${MEDALS[n] ?? `**${n + 1}.**`} **[${escapeMd(shorten(e.title, 120))}](${safeUrl(e.link)})**${why}\n-# ${meta}`);
+  });
+  const first = items[0];
+  const row = buttons && first && first.link.length <= LIMITS.buttonUrl
+    ? [{ type: TYPE.ACTION_ROW, components: [{ type: TYPE.BUTTON, style: LINK_BUTTON, label: 'Read the #1 story', url: first.link }] }]
+    : [];
+  return {
+    username: "Sugar's Pet",
+    avatar_url: AVATAR_URL,
+    flags: IS_COMPONENTS_V2,
+    components: [
+      { type: TYPE.CONTAINER, accent_color: WEEK_COLOR, components: [text(cover)] },
+      { type: TYPE.CONTAINER, accent_color: WEEK_COLOR, components: [...entries, ...row] },
+      text("-# Sugar's Pet 🐾 · See you tomorrow morning"),
+    ],
+    allowed_mentions: { parse: [] },
+  };
+}

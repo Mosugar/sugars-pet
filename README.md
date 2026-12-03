@@ -41,6 +41,8 @@ Sugar's Pet 🐾 · 12 sources · Curated by Claude · React 🔥 on your favori
 | Build a Components V2 message (cards, thumbnails, buttons) within Discord limits and post it through the webhook; if Discord rejects it, retry without buttons, then with classic embeds | `src/components.js`, `src/discord.js` |
 | Remember posted links in `data/seen.json` and the last post time in `data/state.json` (committed by the workflow). Stories that were not picked can still come back the next day | `.github/workflows/daily-brief.yml` |
 
+Every **Sunday evening** it also posts a **week in review**: the 5 stories that mattered most that week (picked by Claude, or by Hacker News points and topic variety without it), with the week's main theme. Posted stories are logged in `data/week.json` (`src/weekly.js`).
+
 No server to host: **GitHub Actions** runs it every day at 07:17 Paris time. If a feed is down, the others still go out. If Claude is unavailable, the bot falls back to a balanced pick from each section.
 
 ## Setup
@@ -51,7 +53,7 @@ No server to host: **GitHub Actions** runs it every day at 07:17 Paris time. If 
    - `DISCORD_WEBHOOK_URL` = the webhook URL (required)
    - `ANTHROPIC_API_KEY` = a Claude API key from console.anthropic.com (optional, for the smart summaries)
    - `ADMIN_WEBHOOK_URL` = a webhook for a private channel (optional). When a source has been failing for more than 36 h, the alert goes there instead of in the brief's footer
-4. **Actions** tab → *Daily AI & dev brief* → **Run workflow** to test it right away.
+4. **Actions** tab → *Daily AI & dev brief* → **Run workflow** to test it right away (choose *weekly* to post the recap).
 
 ## Run locally
 
@@ -60,6 +62,7 @@ npm install
 npm test          # unit tests (parsing, selection, Discord limits)
 npm run dry       # prints the message instead of posting it
 npm run preview   # writes the message to preview.json instead of posting it
+node src/index.js --dry-run --weekly   # the Sunday recap
 DISCORD_WEBHOOK_URL=... npm start
 ```
 
