@@ -123,7 +123,7 @@ export function buildComponentsMessage(
       `-# ${stories(n)} · ${readingMinutes(n)} min read${top && !tldr.length ? ` · Top: ${escapeMd(shorten(top.title, 50))}` : ''}`,
       ...(tldr.length ? ['**In 30 seconds**', ...tldr.map((t) => `- ${escapeMd(shorten(t, 120))}`)] : []),
     ].join('\n');
-  const footer = text([footerText({ sourceCount, sourceTotal, curated }), alert && `-# ${escapeMd(shorten(alert, 300))}`].filter(Boolean).join('\n'));
+  const footer = text([footerText({ sourceCount, sourceTotal, curated }), alert && `-# ${escapeMd(alert)}`].filter(Boolean).join('\n'));
 
   let components = 0;
   let chars = 0;

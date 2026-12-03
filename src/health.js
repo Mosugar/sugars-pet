@@ -28,6 +28,8 @@ export function brokenFeeds(health, now = new Date(), hours = DOWN_AFTER_HOURS) 
 
 export function healthAlert(broken) {
   if (!broken.length) return '';
-  const list = broken.map((b) => `${b.name} (since <t:${Math.floor(b.since.getTime() / 1000)}:R>)`).join(', ');
-  return `⚠ Feed${broken.length > 1 ? 's' : ''} down: ${list}`;
+  // At most 4 names, so a bad network day can't flood the footer or cut a timestamp in half.
+  const shown = broken.slice(0, 4).map((b) => `${b.name} (since <t:${Math.floor(b.since.getTime() / 1000)}:R>)`);
+  const more = broken.length > shown.length ? ` and ${broken.length - shown.length} more` : '';
+  return `⚠ Feed${broken.length > 1 ? 's' : ''} down: ${shown.join(', ')}${more}`;
 }

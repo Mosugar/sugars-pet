@@ -520,3 +520,9 @@ test('V2 footer carries the feed alert when there is one', () => {
   const msg = buildComponentsMessage(items, { top: items[0], date: now, sourceCount: 11, sourceTotal: 12, alert: '⚠ Feed down: OpenAI' });
   assert.match(msg.components.at(-1).content, /\n-# ⚠ Feed down: OpenAI$/);
 });
+
+test('feed alert names at most 4 feeds', () => {
+  const since = new Date('2026-12-01T00:00:00Z');
+  const broken = ['A', 'B', 'C', 'D', 'E', 'F'].map((name) => ({ name, since }));
+  assert.match(healthAlert(broken), /^⚠ Feeds down: A .*, D \(since <t:\d+:R>\) and 2 more$/);
+});
