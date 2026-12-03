@@ -8,6 +8,7 @@ import { findOgImage, fillImages } from '../src/images.js';
 import { curateWithClaude } from '../src/claude.js';
 import { guessTag } from '../src/tags.js';
 import { envNumber } from '../src/env.js';
+import { updateHealth, brokenFeeds, healthAlert } from '../src/health.js';
 
 const now = new Date('2026-12-02T06:00:00Z');
 const recent = 'Tue, 01 Dec 2026 20:00:00 GMT';
@@ -493,4 +494,35 @@ test('catch-up window covers missed runs, capped at a week', () => {
   assert.equal(catchUpWindow(30, '2026-11-30T06:17:00Z', now), 73);
   assert.equal(catchUpWindow(30, '2026-10-01T00:00:00Z', now), 168);
   assert.equal(catchUpWindow(30, 'garbage', now), 30);
+});
+
+test('feed health: failures are remembered until the feed works again', () => {
+  const t0 = new Date('2026-12-01T06:17:00Z');
+  const t1 = new Date('2026-12-02T06:17:00Z');
+  const t2 = new Date('2026-12-03T06:17:00Z');
+  let h = updateHealth({}, [{ name: 'A', ok: true }, { name: 'B', ok: false }], t0);
+  assert.deepEqual(h, { A: { lastOk: t0.toISOString() }, B: { failingSince: t0.toISOString() } });
+  h = updateHealth(h, [{ name: 'A', ok: false }, { name: 'B', ok: false }], t1);
+  assert.deepEqual(h.A, { lastOk: t0.toISOString(), failingSince: t1.toISOString() });
+  assert.equal(h.B.failingSince, t0.toISOString());
+
+  // B has failed for 48 h, A for 24 h: only B counts as down
+  assert.deepEqual(brokenFeeds(h, t2).map((b) => b.name), ['B']);
+  assert.match(healthAlert(brokenFeeds(h, t2)), /^⚠ Feed down: B \(since <t:\d+:R>\)$/);
+  assert.equal(healthAlert([]), '');
+
+  h = updateHealth(h, [{ name: 'A', ok: true }, { name: 'B', ok: true }], t2);
+  assert.deepEqual(brokenFeeds(h, t2), []);
+});
+
+test('V2 footer carries the feed alert when there is one', () => {
+  const items = v2Items();
+  const msg = buildComponentsMessage(items, { top: items[0], date: now, sourceCount: 11, sourceTotal: 12, alert: '⚠ Feed down: OpenAI' });
+  assert.match(msg.components.at(-1).content, /\n-# ⚠ Feed down: OpenAI$/);
+});
+
+test('feed alert names at most 4 feeds', () => {
+  const since = new Date('2026-12-01T00:00:00Z');
+  const broken = ['A', 'B', 'C', 'D', 'E', 'F'].map((name) => ({ name, since }));
+  assert.match(healthAlert(broken), /^⚠ Feeds down: A .*, D \(since <t:\d+:R>\) and 2 more$/);
 });

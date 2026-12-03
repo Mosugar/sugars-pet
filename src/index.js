@@ -3,16 +3,19 @@ import { FEEDS, CATEGORIES } from './feeds.js';
 import { parseFeed, cleanGoogleNews, parseHackerNews } from './parse.js';
 import { selectItems, pickTopStory, catchUpWindow } from './select.js';
 import { curateWithClaude } from './claude.js';
-import { buildMessage, sendBrief } from './discord.js';
+import { buildMessage, sendBrief, postToDiscord } from './discord.js';
 import { buildComponentsMessage, countComponents, textLength } from './components.js';
 import { fillImages } from './images.js';
 import { envNumber } from './env.js';
 import { guessTag } from './tags.js';
+import { updateHealth, brokenFeeds, healthAlert } from './health.js';
 
 const SEEN_PATH = new URL('../data/seen.json', import.meta.url);
 const STATE_PATH = new URL('../data/state.json', import.meta.url);
 const PREVIEW_PATH = new URL('../preview.json', import.meta.url);
 const WEBHOOK = process.env.DISCORD_WEBHOOK_URL?.trim();
+// Optional private channel for maintenance alerts; without it they go in the brief's footer.
+const ADMIN_WEBHOOK = process.env.ADMIN_WEBHOOK_URL?.trim();
 const DRY_RUN_FLAG = process.argv.includes('--dry-run');
 // Without a webhook we only dry-run locally; in CI a missing secret is an error (see main).
 const DRY_RUN = DRY_RUN_FLAG || !WEBHOOK;
@@ -52,6 +55,8 @@ function balance(items, max) {
   return out;
 }
 
+const saveState = (state) => fs.writeFile(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`);
+
 async function main() {
   if (!WEBHOOK && process.env.CI && !DRY_RUN_FLAG) {
     console.error(
@@ -76,12 +81,16 @@ async function main() {
 
   const seen = await readJson(SEEN_PATH, []);
   const state = await readJson(STATE_PATH, {});
+  const feeds = updateHealth(state.feeds, results.map((r, i) => ({ name: FEEDS[i].name, ok: r.status === 'fulfilled' })));
+  const alert = healthAlert(brokenFeeds(feeds));
+  if (alert) console.warn(alert);
   const windowHours = catchUpWindow(WINDOW_HOURS, state.lastRun);
   if (windowHours !== WINDOW_HOURS) console.log(`Last post was ${state.lastRun}: looking back ${windowHours} h`);
   const candidates = selectItems(feedResults, { seen, windowHours });
   console.log(`${candidates.length} fresh candidates`);
   if (!candidates.length) {
     console.log('Nothing new today — no message sent.');
+    if (!DRY_RUN) await saveState({ ...state, feeds });
     return;
   }
 
@@ -109,7 +118,16 @@ async function main() {
   await fillImages(chosen, { top });
   console.log(`Top story: ${top.title} · images: ${chosen.filter((i) => i.image).length}/${chosen.length}`);
 
-  const options = { headline, tldr, tryIt, top, curated, sourceCount: feedResults.length, sourceTotal: FEEDS.length };
+  const options = {
+    headline,
+    tldr,
+    tryIt,
+    top,
+    curated,
+    sourceCount: feedResults.length,
+    sourceTotal: FEEDS.length,
+    alert: ADMIN_WEBHOOK ? '' : alert,
+  };
   const v2 = buildComponentsMessage(chosen, options);
   const v2Links = buildComponentsMessage(chosen, { ...options, buttons: false });
   const legacy = buildMessage(chosen, { headline });
@@ -134,7 +152,13 @@ async function main() {
   const keys = chosen.flatMap((i) => [i.key, ...(i.aliases ?? [])]);
   const updated = [...new Set([...keys, ...seen])].slice(0, KEEP_SEEN);
   await fs.writeFile(SEEN_PATH, `${JSON.stringify(updated, null, 2)}\n`);
-  await fs.writeFile(STATE_PATH, `${JSON.stringify({ lastRun: new Date().toISOString() }, null, 2)}\n`);
+  await saveState({ ...state, lastRun: new Date().toISOString(), feeds });
+
+  if (alert && ADMIN_WEBHOOK) {
+    await postToDiscord(ADMIN_WEBHOOK, { username: "Sugar's Pet", content: alert, allowed_mentions: { parse: [] } }).catch((err) =>
+      console.warn(`Admin alert not sent: ${err.message}`),
+    );
+  }
 }
 
 main().catch((err) => {
