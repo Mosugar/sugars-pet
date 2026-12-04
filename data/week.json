@@ -1,0 +1,65 @@
+[
+  {
+    "title": "Intuit and OpenAI build NightFalcon to secure complex workflows",
+    "link": "https://openai.com/business/customer-stories/intuit",
+    "source": "OpenAI",
+    "postedAt": "2026-12-04T14:51:27.159Z"
+  },
+  {
+    "title": "Creating tables and data entry in Datasette (Datasette Advent Day 3)",
+    "link": "https://simonwillison.net/2026/Dec/3/creating-tables-and-data-entry/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-04T14:51:27.159Z"
+  },
+  {
+    "title": "DoorDash systems were hacked using ‘automated AI tools’",
+    "link": "https://www.theverge.com/tech/1050304/doordash-november-cyberattack-ai-tools-data-breach",
+    "source": "The Verge",
+    "postedAt": "2026-12-04T14:51:27.159Z"
+  },
+  {
+    "title": "I quit big tech to build with AI",
+    "link": "https://drawsolve.com/blog/building-with-ai",
+    "source": "Hacker News",
+    "points": 714,
+    "postedAt": "2026-12-04T14:51:27.159Z"
+  },
+  {
+    "title": "How we measure alignment",
+    "link": "https://openai.com/index/how-we-measure-alignment",
+    "source": "OpenAI",
+    "postedAt": "2026-12-04T14:51:27.159Z"
+  },
+  {
+    "title": "datasette-graphql 3.1a0",
+    "link": "https://simonwillison.net/2026/Dec/3/datasette-graphql/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-04T14:51:27.159Z"
+  },
+  {
+    "title": "AI video can now reframe reality, making it harder than ever to tell what’s real",
+    "link": "https://www.theverge.com/tech/1050110/what-is-a-video-world-labs-atlas-higgsfield-seedance-the-reids-gaussian-splat",
+    "source": "The Verge",
+    "postedAt": "2026-12-04T14:51:27.159Z"
+  },
+  {
+    "title": "Laravel for COBOL",
+    "link": "https://github.com/pihedy/laravel-cobol",
+    "source": "Hacker News",
+    "points": 460,
+    "postedAt": "2026-12-04T14:51:27.159Z"
+  },
+  {
+    "title": "Introducing mid-conversation instructions in the Gemini API",
+    "link": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates/",
+    "source": "Google AI",
+    "tag": "model",
+    "postedAt": "2026-12-04T14:51:27.159Z"
+  },
+  {
+    "title": "Vercel CDN adds cache bypass rules for frameworks",
+    "link": "https://vercel.com/changelog/vercel-cdn-adds-cache-bypass-rules-for-frameworks",
+    "source": "Vercel",
+    "postedAt": "2026-12-04T14:51:27.159Z"
+  }
+]
