@@ -61,5 +61,72 @@
     "link": "https://vercel.com/changelog/vercel-cdn-adds-cache-bypass-rules-for-frameworks",
     "source": "Vercel",
     "postedAt": "2026-12-04T14:51:27.159Z"
+  },
+  {
+    "title": "Expanding AI access for California’s public servants",
+    "link": "https://openai.com/index/expanding-ai-access-california-government",
+    "source": "OpenAI",
+    "postedAt": "2026-12-05T15:38:11.245Z"
+  },
+  {
+    "title": "Quoting Lawrence Lessig",
+    "link": "https://simonwillison.net/2026/Dec/5/lawrence-lessig/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-05T15:38:11.245Z"
+  },
+  {
+    "title": "How to train your robot, with Odyssey CEO Oliver Cameron",
+    "link": "https://www.theverge.com/podcast/1049436/odyssey-ceo-oliver-cameron-ai-world-models-robotics-self-driving-cars-automation",
+    "source": "The Verge",
+    "postedAt": "2026-12-05T15:38:11.245Z"
+  },
+  {
+    "title": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
+    "link": "https://an.dywa.ng/ecc.html",
+    "source": "Hacker News",
+    "tag": "security",
+    "points": 955,
+    "postedAt": "2026-12-05T15:38:11.245Z"
+  },
+  {
+    "title": "Ash: a leading Physical AI model built for the edge",
+    "link": "https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model",
+    "source": "Hugging Face",
+    "tag": "model",
+    "postedAt": "2026-12-05T15:38:11.245Z"
+  },
+  {
+    "title": "Talk Python: Hello Python 3.15, now we can use 3.11",
+    "link": "https://simonwillison.net/2026/Dec/4/talk-python/",
+    "source": "Simon Willison",
+    "tag": "launch",
+    "postedAt": "2026-12-05T15:38:11.245Z"
+  },
+  {
+    "title": "Trump is flip-flopping on Jensen Huang — or is he?",
+    "link": "https://www.theverge.com/policy/1050553/trump-jensen-huang-testimony-babe-ruth",
+    "source": "The Verge",
+    "postedAt": "2026-12-05T15:38:11.245Z"
+  },
+  {
+    "title": "My OpenAI Dot made a discovery without me asking",
+    "link": "https://echo.ls/dots-cwc/",
+    "source": "Hacker News",
+    "points": 733,
+    "postedAt": "2026-12-05T15:38:11.245Z"
+  },
+  {
+    "title": "Your coffee breaks could be driving up your Claude API bill — Anthropic explains why",
+    "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1JU0VmeXNPR3dGNHpKTXZaWU53NWpER1UyYm42TzFVUzM3enI4eVBjaldLMkc2UHUxbGlfYVhoODB3N1JaaldWREFEYkVSWVJiX3paUDlKUV92c0ZCb0E?oc=5",
+    "source": "The New Stack",
+    "tag": "model",
+    "postedAt": "2026-12-05T15:38:11.245Z"
+  },
+  {
+    "title": "Amazon Ergo 1.0 is now available in Token Pass",
+    "link": "https://vercel.com/changelog/amazon-ergo-1-0-is-now-available-in-token-pass",
+    "source": "Vercel",
+    "tag": "launch",
+    "postedAt": "2026-12-05T15:38:11.245Z"
   }
 ]
