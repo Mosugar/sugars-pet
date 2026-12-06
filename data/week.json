@@ -128,5 +128,71 @@
     "source": "Vercel",
     "tag": "launch",
     "postedAt": "2026-12-05T15:38:11.245Z"
+  },
+  {
+    "title": "OpenAI and Anthropic to Transition to Next-Generation Cryptography by First Half of 2027",
+    "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQSk53QVplN1NDaHRGakEyMEZwRkNfclpQbTZvbUw1RU1ES1c3d0xvOWlWTXNRODhqVC1UUXFIX01CaGdVd1RIWGRNZW81R0ZLSjIyUGZFcmpfeUozWHhodGxuZUxjSjNrQ20tbkFSX3pJcXJiWjRNell2dFhxUmpzMkhvMzhJOU01?oc=5",
+    "source": "조선일보",
+    "postedAt": "2026-12-06T15:39:52.932Z"
+  },
+  {
+    "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
+    "link": "https://simonwillison.net/2026/Dec/5/datasette-agent/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-06T15:39:52.932Z"
+  },
+  {
+    "title": "Brooklyn art space faces backlash after hosting Palantir holiday party",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1050956/brooklyn-art-space-faces-backlash-after-hosting-palantir-holiday-party",
+    "source": "The Verge",
+    "postedAt": "2026-12-06T15:39:52.932Z"
+  },
+  {
+    "title": "Mistral Vibe: The coding agent for chonky codebases",
+    "link": "https://mistral.ai/products/vibe/",
+    "source": "Hacker News",
+    "tag": "model",
+    "points": 455,
+    "postedAt": "2026-12-06T15:39:52.932Z"
+  },
+  {
+    "title": "OpenAI, Anthropic say their nonpublic cryptography research presents no ‘immediate threat to the public’",
+    "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxObG9uWWRPMjVQTnVXdEI0MDZCT0FYa0JrWTZZOU9XaVNWUktFRHlNN0xpVlJMcVVtZDYtWndMdHZoYmMyZ2tROXdDLUQ1MmdQTm1rMFA4cG93ZzJJcGNCNzIwMERvSmltS3JLb3pNWlJiVmhad1kzZGV2UVRHNlVvVGlnZGdmQXlxMUhqNC1WeUw?oc=5",
+    "source": "CyberScoop",
+    "tag": "research",
+    "postedAt": "2026-12-06T15:39:52.932Z"
+  },
+  {
+    "title": "datasette-llm 0.2a0",
+    "link": "https://simonwillison.net/2026/Dec/5/datasette-llm/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-06T15:39:52.932Z"
+  },
+  {
+    "title": "YouTube says it’s cutting off ‘fully AI’ tracks from subscription payouts",
+    "link": "https://techcrunch.com/2026/12/05/youtube-says-its-cutting-off-fully-ai-tracks-from-subscription-payouts/",
+    "source": "TechCrunch",
+    "postedAt": "2026-12-06T15:39:52.932Z"
+  },
+  {
+    "title": "The bitter lesson for agent memory",
+    "link": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
+    "source": "Hacker News",
+    "points": 427,
+    "postedAt": "2026-12-06T15:39:52.932Z"
+  },
+  {
+    "title": "Jensen Huang does not recall",
+    "link": "https://techcrunch.com/2026/12/05/jensen-huang-does-not-recall/",
+    "source": "TechCrunch",
+    "postedAt": "2026-12-06T15:39:52.932Z"
+  },
+  {
+    "title": "I gave Claude a $100 drone and some instructions",
+    "link": "https://oleksgorpynich.com/blog/claude-drone",
+    "source": "Hacker News",
+    "tag": "model",
+    "points": 273,
+    "postedAt": "2026-12-06T15:39:52.932Z"
   }
 ]
