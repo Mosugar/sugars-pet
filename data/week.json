@@ -259,5 +259,72 @@
     "link": "https://simonwillison.net/2026/Dec/7/transcribe-2/",
     "source": "Simon Willison",
     "postedAt": "2026-12-08T18:26:27.605Z"
+  },
+  {
+    "title": "OpenAI and Moonshot partner to introduce earlier interventions to help prevent violence-related harm",
+    "link": "https://openai.com/index/violence-interventions-in-chatgpt",
+    "source": "OpenAI",
+    "tag": "launch",
+    "postedAt": "2026-12-09T20:58:42.473Z"
+  },
+  {
+    "title": "Creative coding from algoraves to quantum computing",
+    "link": "https://blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing/",
+    "source": "GitHub Blog",
+    "postedAt": "2026-12-09T20:58:42.473Z"
+  },
+  {
+    "title": "Matthew Prince’s security warning has turned X into crypto vs. Cloudflare",
+    "link": "https://www.theverge.com/tech/1052926/matthew-prince-x-crypto-vs-cloudflare",
+    "source": "The Verge",
+    "tag": "security",
+    "postedAt": "2026-12-09T20:58:42.473Z"
+  },
+  {
+    "title": "Anneal – Formal verification for Rust programs in Lean 4",
+    "link": "https://github.com/google/anneal",
+    "source": "Hacker News",
+    "points": 713,
+    "postedAt": "2026-12-09T20:58:42.473Z"
+  },
+  {
+    "title": "How Mazda and OpenAI are rethinking automotive design with Astra",
+    "link": "https://openai.com/index/mazda-openai-automotive-design-astra",
+    "source": "OpenAI",
+    "postedAt": "2026-12-09T20:58:42.473Z"
+  },
+  {
+    "title": "12 years of the GitHub Security Bug Bounty program",
+    "link": "https://blog.github.com/security/2026-12-10-12-years-of-the-github-security-bug-bounty-program/",
+    "source": "GitHub Blog",
+    "tag": "security",
+    "postedAt": "2026-12-09T20:58:42.473Z"
+  },
+  {
+    "title": "The transition to post-quantum cryptography is urgent but confusing",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1052977/the-transition-to-post-quantum-cryptography-is-urgent-but-confusing",
+    "source": "The Verge",
+    "postedAt": "2026-12-09T20:58:42.473Z"
+  },
+  {
+    "title": "Un cri de Cœur chiffré: restricting LLM usage for cryptography research is bad",
+    "link": "https://web.eecs.umich.edu/~paulgrub/essay.html",
+    "source": "Hacker News",
+    "tag": "research",
+    "points": 479,
+    "postedAt": "2026-12-09T20:58:42.473Z"
+  },
+  {
+    "title": "We’re co-designing an AI research assistant for policymakers.",
+    "link": "https://blog.google/innovation-and-ai/models-and-research/google-research/policy-compass-south-africa-ai-research/",
+    "source": "Google AI",
+    "tag": "research",
+    "postedAt": "2026-12-09T20:58:42.473Z"
+  },
+  {
+    "title": "datasette 1.0a48",
+    "link": "https://simonwillison.net/2026/Dec/9/datasette/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-09T20:58:42.473Z"
   }
 ]
