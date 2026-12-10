@@ -326,5 +326,71 @@
     "link": "https://simonwillison.net/2026/Dec/9/datasette/",
     "source": "Simon Willison",
     "postedAt": "2026-12-09T20:58:42.473Z"
+  },
+  {
+    "title": "Investing in San Francisco",
+    "link": "https://openai.com/index/investing-in-san-francisco-housing",
+    "source": "OpenAI",
+    "postedAt": "2026-12-10T22:44:01.504Z"
+  },
+  {
+    "title": "Update on the May 2026 GitHub security incident",
+    "link": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/",
+    "source": "GitHub Blog",
+    "tag": "security",
+    "postedAt": "2026-12-10T22:44:01.504Z"
+  },
+  {
+    "title": "The HomeView’s first big update lets you chat with AI assistants like ChatGPT and Claude",
+    "link": "https://www.theverge.com/tech/1054113/apple-homeview-software-version-27-3-update-ai-assistants",
+    "source": "The Verge",
+    "tag": "model",
+    "postedAt": "2026-12-10T22:44:01.504Z"
+  },
+  {
+    "title": "GitHub Sponsors took a $1k fee on a $1k donation",
+    "link": "https://hyperknot.com/blog/github-sponsors-fee-bug/",
+    "source": "Hacker News",
+    "points": 2795,
+    "postedAt": "2026-12-10T22:44:01.504Z"
+  },
+  {
+    "title": "Honoring human rights defenders",
+    "link": "https://openai.com/index/honoring-human-rights-defenders",
+    "source": "OpenAI",
+    "postedAt": "2026-12-10T22:44:01.504Z"
+  },
+  {
+    "title": "GitHub availability report: November 2026",
+    "link": "https://blog.github.com/news-insights/company-news/github-availability-report-november-2026/",
+    "source": "GitHub Blog",
+    "postedAt": "2026-12-10T22:44:01.504Z"
+  },
+  {
+    "title": "Jensen Huang says Nvidia will ‘retain ownership’ of AI cloud systems to combat chip smuggling",
+    "link": "https://www.theverge.com/tech/1054033/jensen-huang-nvidia-house-intelligence-hearing",
+    "source": "The Verge",
+    "postedAt": "2026-12-10T22:44:01.504Z"
+  },
+  {
+    "title": "Gemini Transcribe 1",
+    "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/",
+    "source": "Hacker News",
+    "tag": "model",
+    "points": 336,
+    "postedAt": "2026-12-10T22:44:01.504Z"
+  },
+  {
+    "title": "Accurate, robust transcription for real-world audio",
+    "link": "https://deepmind.google/blog/accurate-robust-transcription-for-real-world-audio/",
+    "source": "Google DeepMind",
+    "postedAt": "2026-12-10T22:44:01.504Z"
+  },
+  {
+    "title": "Quoting Claude Model 4",
+    "link": "https://simonwillison.net/2026/Dec/10/claude-model-4/",
+    "source": "Simon Willison",
+    "tag": "model",
+    "postedAt": "2026-12-10T22:44:01.504Z"
   }
 ]
