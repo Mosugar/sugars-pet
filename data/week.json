@@ -392,5 +392,73 @@
     "source": "Simon Willison",
     "tag": "model",
     "postedAt": "2026-12-10T22:44:01.504Z"
+  },
+  {
+    "title": "Introducing GPT‑6.3 Astra",
+    "link": "https://openai.com/index/introducing-gpt-6-3-astra",
+    "source": "OpenAI",
+    "tag": "launch",
+    "points": 911,
+    "postedAt": "2026-12-11T23:30:17.756Z"
+  },
+  {
+    "title": "Unpatched critical vulnerabilities in orjson",
+    "link": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
+    "source": "Simon Willison",
+    "tag": "security",
+    "postedAt": "2026-12-11T23:30:17.756Z"
+  },
+  {
+    "title": "Google’s SynthID Detector is checking for C2PA metadata now",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video",
+    "source": "The Verge",
+    "postedAt": "2026-12-11T23:30:17.756Z"
+  },
+  {
+    "title": "Dario Amodei wants to destroy open LLMs through the TRACE Act?",
+    "link": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
+    "source": "Hacker News",
+    "points": 1736,
+    "postedAt": "2026-12-11T23:30:17.756Z"
+  },
+  {
+    "title": "How Mozilla used GPT-6 Cyber to find 146 Firefox bugs",
+    "link": "https://openai.com/business/customer-stories/mozilla-firefox-security",
+    "source": "OpenAI",
+    "tag": "model",
+    "postedAt": "2026-12-11T23:30:17.756Z"
+  },
+  {
+    "title": "sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Day 10)",
+    "link": "https://simonwillison.net/2026/Dec/10/sqlite-utils-migrations/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-11T23:30:17.756Z"
+  },
+  {
+    "title": "OpenAI says GPT-6.3 Astra now natively understands video and audio",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra",
+    "source": "The Verge",
+    "tag": "model",
+    "postedAt": "2026-12-11T23:30:17.756Z"
+  },
+  {
+    "title": "OpenFace – A permanent archive for open-source AI models",
+    "link": "https://openface.co/",
+    "source": "Hacker News",
+    "tag": "open-source",
+    "points": 833,
+    "postedAt": "2026-12-11T23:30:17.756Z"
+  },
+  {
+    "title": "Easing power grid congestion",
+    "link": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
+    "source": "Google DeepMind",
+    "postedAt": "2026-12-11T23:30:17.756Z"
+  },
+  {
+    "title": "Two-factor authentication required for all Vercel accounts by January 20, 2027",
+    "link": "https://vercel.com/changelog/two-factor-authentication-required-for-all-vercel-accounts-by-january-20-2027",
+    "source": "Vercel",
+    "postedAt": "2026-12-11T23:30:17.756Z"
   }
 ]
