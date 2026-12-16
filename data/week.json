@@ -491,5 +491,72 @@
     "link": "https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox-sprites/",
     "source": "Simon Willison",
     "postedAt": "2026-12-16T02:19:54.274Z"
+  },
+  {
+    "title": "How Deutsche Telekom turns conversation into connection",
+    "link": "https://openai.com/business/customer-stories/deutsche-telekom-iaw",
+    "source": "OpenAI",
+    "postedAt": "2026-12-16T17:14:28.560Z"
+  },
+  {
+    "title": "datasette 1.0a49",
+    "link": "https://simonwillison.net/2026/Dec/16/datasette/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-16T17:14:28.560Z"
+  },
+  {
+    "title": "OpenAI thinks AI agents need to get simpler",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1057321/openai-ai-agents-chatgpt-thibault-sottiaux-interview",
+    "source": "The Verge",
+    "postedAt": "2026-12-16T17:14:28.560Z"
+  },
+  {
+    "title": "Gemini Decision 2",
+    "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/",
+    "source": "Hacker News",
+    "tag": "model",
+    "points": 557,
+    "postedAt": "2026-12-16T17:14:28.560Z"
+  },
+  {
+    "title": "How Brex is testing Daybreak to speed up security reviews",
+    "link": "https://openai.com/business/customer-stories/brex-daybreak-security-reviews",
+    "source": "OpenAI",
+    "tag": "security",
+    "postedAt": "2026-12-16T17:14:28.560Z"
+  },
+  {
+    "title": "datasette-agent-sandbox 0.1a0",
+    "link": "https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-16T17:14:28.560Z"
+  },
+  {
+    "title": "Photoshop and Lightroom will let you disable generative AI",
+    "link": "https://www.theverge.com/tech/1057449/adobe-photoshop-lightroom-disable-generative-ai",
+    "source": "The Verge",
+    "postedAt": "2026-12-16T17:14:28.560Z"
+  },
+  {
+    "title": "AI attack tools are making margin calls on tech debt",
+    "link": "https://krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt/",
+    "source": "Hacker News",
+    "tag": "security",
+    "points": 406,
+    "postedAt": "2026-12-16T17:14:28.560Z"
+  },
+  {
+    "title": "Advancing frontier cyber defense with Gemini Titanium",
+    "link": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+    "source": "Google DeepMind",
+    "tag": "model",
+    "points": 195,
+    "postedAt": "2026-12-16T17:14:28.560Z"
+  },
+  {
+    "title": "How we make Vercel Flags fast",
+    "link": "https://vercel.com/blog/how-we-make-vercel-flags-fast",
+    "source": "Vercel",
+    "postedAt": "2026-12-16T17:14:28.560Z"
   }
 ]
