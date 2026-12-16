@@ -426,5 +426,70 @@
     "link": "https://vercel.com/changelog/vercel-agent-can-now-clean-up-vercel-flags",
     "source": "Vercel",
     "postedAt": "2026-12-15T01:44:00.055Z"
+  },
+  {
+    "title": "The judgement bubble",
+    "link": "https://openai.com/index/the-judgement-bubble",
+    "source": "OpenAI",
+    "postedAt": "2026-12-16T02:19:54.274Z"
+  },
+  {
+    "title": "How GitHub Copilot Fusion can save energy on coding agent tasks",
+    "link": "https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/",
+    "source": "GitHub Blog",
+    "postedAt": "2026-12-16T02:19:54.274Z"
+  },
+  {
+    "title": "Gemini’s computer use is now free on Mac",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1057060/google-gemini-mac-computer-use-free",
+    "source": "The Verge",
+    "tag": "model",
+    "postedAt": "2026-12-16T02:19:54.274Z"
+  },
+  {
+    "title": "Privacy and Security Notice: Health100 Personal Health Records Privacy Policy",
+    "link": "https://www.health100.com/phr_privacy_policy",
+    "source": "Hacker News",
+    "tag": "security",
+    "points": 334,
+    "postedAt": "2026-12-16T02:19:54.274Z"
+  },
+  {
+    "title": "Dynamic Weird Machine Programming",
+    "link": "https://openai.com/index/dynamic-weird-machine-programming",
+    "source": "OpenAI",
+    "postedAt": "2026-12-16T02:19:54.274Z"
+  },
+  {
+    "title": "Using Fly Sprites as a sandboxed code execution environment for Datasette Agent (Advent Day 15)",
+    "link": "https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-16T02:19:54.274Z"
+  },
+  {
+    "title": "The New York Times reaches AI licensing deal with Google",
+    "link": "https://www.theverge.com/tech/1056950/nyt-google-ai-licensing-deal",
+    "source": "The Verge",
+    "tag": "business",
+    "postedAt": "2026-12-16T02:19:54.274Z"
+  },
+  {
+    "title": "Go Contributions in the LLM Era",
+    "link": "https://go.dev/blog/llm-era",
+    "source": "Hacker News",
+    "points": 332,
+    "postedAt": "2026-12-16T02:19:54.274Z"
+  },
+  {
+    "title": "Lyria 4: Evolving music generation into co-production",
+    "link": "https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/",
+    "source": "Google DeepMind",
+    "postedAt": "2026-12-16T02:19:54.274Z"
+  },
+  {
+    "title": "datasette-agent-sandbox-sprites 0.1a0",
+    "link": "https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox-sprites/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-16T02:19:54.274Z"
   }
 ]
