@@ -1,70 +1,5 @@
 [
   {
-    "title": "Millennium expands access to OpenAI models and expertise",
-    "link": "https://openai.com/index/millennium-expands-openai-access",
-    "source": "OpenAI",
-    "postedAt": "2026-12-08T18:26:27.605Z"
-  },
-  {
-    "title": "Copilot Fusion: #1 among coding agents, at one-third the cost",
-    "link": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
-    "source": "GitHub Blog",
-    "postedAt": "2026-12-08T18:26:27.605Z"
-  },
-  {
-    "title": "Canva’s new AI agent can design across its entire platform",
-    "link": "https://www.theverge.com/tech/1052003/canva-cora-ai-agent-launch",
-    "source": "The Verge",
-    "postedAt": "2026-12-08T18:26:27.605Z"
-  },
-  {
-    "title": "Ten years ago I asked HN for help",
-    "link": "https://news.ycombinator.com/item?id=50805617",
-    "source": "Hacker News",
-    "points": 1198,
-    "postedAt": "2026-12-08T18:26:27.605Z"
-  },
-  {
-    "title": "Nano Banana 3 brings precise creative control to your images",
-    "link": "https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/",
-    "source": "Google DeepMind",
-    "postedAt": "2026-12-08T18:26:27.605Z"
-  },
-  {
-    "title": "The LLM CLI tool with reasoning, OpenAI endpoints, and integration with Datasette (Datasette Advent Day 7)",
-    "link": "https://simonwillison.net/2026/Dec/7/llm/",
-    "source": "Simon Willison",
-    "tag": "tool",
-    "postedAt": "2026-12-08T18:26:27.605Z"
-  },
-  {
-    "title": "Google’s Nano Banana 3 AI image generator can match your custom style",
-    "link": "https://www.theverge.com/tech/1051620/google-gemini-nano-banana-3-ai-image-generator",
-    "source": "The Verge",
-    "postedAt": "2026-12-08T18:26:27.605Z"
-  },
-  {
-    "title": "Unprivileged users can hijack TCP ports on Linux kernels since 4.11",
-    "link": "https://www.openwall.com/lists/oss-security/2026/12/07/3",
-    "source": "Hacker News",
-    "tag": "launch",
-    "points": 738,
-    "postedAt": "2026-12-08T18:26:27.605Z"
-  },
-  {
-    "title": "Create and edit images in Search with Nano Banana 3, our best image model yet.",
-    "link": "https://blog.google/products-and-platforms/products/search/nano-banana-3-search/",
-    "source": "Google AI",
-    "tag": "model",
-    "postedAt": "2026-12-08T18:26:27.605Z"
-  },
-  {
-    "title": "A web app for running live transcription through Cohere Transcribe 2",
-    "link": "https://simonwillison.net/2026/Dec/7/transcribe-2/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-08T18:26:27.605Z"
-  },
-  {
     "title": "OpenAI and Moonshot partner to introduce earlier interventions to help prevent violence-related harm",
     "link": "https://openai.com/index/violence-interventions-in-chatgpt",
     "source": "OpenAI",
@@ -558,5 +493,70 @@
     "link": "https://vercel.com/blog/how-we-make-vercel-flags-fast",
     "source": "Vercel",
     "postedAt": "2026-12-16T17:14:28.560Z"
+  },
+  {
+    "title": "PerfectTed is making AI everyone’s advantage",
+    "link": "https://openai.com/business/customer-stories/perfectted",
+    "source": "OpenAI",
+    "postedAt": "2026-12-17T13:04:51.629Z"
+  },
+  {
+    "title": "How to use evals to make GitHub Copilot more effective",
+    "link": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/",
+    "source": "GitHub Blog",
+    "postedAt": "2026-12-17T13:04:51.629Z"
+  },
+  {
+    "title": "You can talk to Muse on Meta’s AI smart glasses now",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1057612/meta-ray-ban-ai-glasses-muse",
+    "source": "The Verge",
+    "postedAt": "2026-12-17T13:04:51.629Z"
+  },
+  {
+    "title": "Tell HN: Canada just passed privacy-destroying Bill C-22, companies are leaving",
+    "link": "https://news.ycombinator.com/item?id=50927980",
+    "source": "Hacker News",
+    "points": 1845,
+    "postedAt": "2026-12-17T13:04:51.629Z"
+  },
+  {
+    "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+    "link": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+    "source": "Google DeepMind",
+    "tag": "model",
+    "points": 330,
+    "postedAt": "2026-12-17T13:04:51.629Z"
+  },
+  {
+    "title": "Datasette Enrichments (Datasette Advent Day 16)",
+    "link": "https://simonwillison.net/2026/Dec/16/datasette-enrichments/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-17T13:04:51.629Z"
+  },
+  {
+    "title": "Google scraps plan to force schools to allow AI summaries to use search",
+    "link": "https://www.theverge.com/policy/1057620/google-search-ai-schools-ftc",
+    "source": "The Verge",
+    "postedAt": "2026-12-17T13:04:51.629Z"
+  },
+  {
+    "title": "Opensky – Open-source alternative to OpenAI Skydive",
+    "link": "https://github.com/saadkamal/opensky",
+    "source": "Hacker News",
+    "tag": "open-source",
+    "points": 541,
+    "postedAt": "2026-12-17T13:04:51.629Z"
+  },
+  {
+    "title": "Hugging Face Memo Series",
+    "link": "https://huggingface.co/blog/huggingface/hugging-face-memo-series-security",
+    "source": "Hugging Face",
+    "postedAt": "2026-12-17T13:04:51.629Z"
+  },
+  {
+    "title": "xkcd 3338: Internet Friends",
+    "link": "https://simonwillison.net/2026/Dec/16/xkcd-3338-internet-friends/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-17T13:04:51.629Z"
   }
 ]
