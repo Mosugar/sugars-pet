@@ -1,71 +1,5 @@
 [
   {
-    "title": "Investing in San Francisco",
-    "link": "https://openai.com/index/investing-in-san-francisco-housing",
-    "source": "OpenAI",
-    "postedAt": "2026-12-10T22:44:01.504Z"
-  },
-  {
-    "title": "Update on the May 2026 GitHub security incident",
-    "link": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/",
-    "source": "GitHub Blog",
-    "tag": "security",
-    "postedAt": "2026-12-10T22:44:01.504Z"
-  },
-  {
-    "title": "The HomeView’s first big update lets you chat with AI assistants like ChatGPT and Claude",
-    "link": "https://www.theverge.com/tech/1054113/apple-homeview-software-version-27-3-update-ai-assistants",
-    "source": "The Verge",
-    "tag": "model",
-    "postedAt": "2026-12-10T22:44:01.504Z"
-  },
-  {
-    "title": "GitHub Sponsors took a $1k fee on a $1k donation",
-    "link": "https://hyperknot.com/blog/github-sponsors-fee-bug/",
-    "source": "Hacker News",
-    "points": 2795,
-    "postedAt": "2026-12-10T22:44:01.504Z"
-  },
-  {
-    "title": "Honoring human rights defenders",
-    "link": "https://openai.com/index/honoring-human-rights-defenders",
-    "source": "OpenAI",
-    "postedAt": "2026-12-10T22:44:01.504Z"
-  },
-  {
-    "title": "GitHub availability report: November 2026",
-    "link": "https://blog.github.com/news-insights/company-news/github-availability-report-november-2026/",
-    "source": "GitHub Blog",
-    "postedAt": "2026-12-10T22:44:01.504Z"
-  },
-  {
-    "title": "Jensen Huang says Nvidia will ‘retain ownership’ of AI cloud systems to combat chip smuggling",
-    "link": "https://www.theverge.com/tech/1054033/jensen-huang-nvidia-house-intelligence-hearing",
-    "source": "The Verge",
-    "postedAt": "2026-12-10T22:44:01.504Z"
-  },
-  {
-    "title": "Gemini Transcribe 1",
-    "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/",
-    "source": "Hacker News",
-    "tag": "model",
-    "points": 336,
-    "postedAt": "2026-12-10T22:44:01.504Z"
-  },
-  {
-    "title": "Accurate, robust transcription for real-world audio",
-    "link": "https://deepmind.google/blog/accurate-robust-transcription-for-real-world-audio/",
-    "source": "Google DeepMind",
-    "postedAt": "2026-12-10T22:44:01.504Z"
-  },
-  {
-    "title": "Quoting Claude Model 4",
-    "link": "https://simonwillison.net/2026/Dec/10/claude-model-4/",
-    "source": "Simon Willison",
-    "tag": "model",
-    "postedAt": "2026-12-10T22:44:01.504Z"
-  },
-  {
     "title": "Introducing GPT‑6.3 Astra",
     "link": "https://openai.com/index/introducing-gpt-6-3-astra",
     "source": "OpenAI",
@@ -559,5 +493,71 @@
     "link": "https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/",
     "source": "Simon Willison",
     "postedAt": "2026-12-18T12:45:46.434Z"
+  },
+  {
+    "title": "Staying in the loop: Measuring human oversight of agent-mediated AI research",
+    "link": "https://openai.com/index/human-oversight-of-ai-research",
+    "source": "OpenAI",
+    "tag": "research",
+    "postedAt": "2026-12-19T12:07:25.527Z"
+  },
+  {
+    "title": "Adding custom CodeQL queries to Code Scanning",
+    "link": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
+    "source": "GitHub Blog",
+    "postedAt": "2026-12-19T12:07:25.527Z"
+  },
+  {
+    "title": "ChatGPT’s Skydive voice control is now on Windows",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1059712/openai-chatgpt-skydive-windows-voice-control",
+    "source": "The Verge",
+    "postedAt": "2026-12-19T12:07:25.527Z"
+  },
+  {
+    "title": "Gemini Helium",
+    "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+    "source": "Hacker News",
+    "tag": "model",
+    "points": 725,
+    "postedAt": "2026-12-19T12:07:25.527Z"
+  },
+  {
+    "title": "How we built Intelligent UI in ChatGPT",
+    "link": "https://openai.com/index/how-we-built-intelligent-ui",
+    "source": "OpenAI",
+    "postedAt": "2026-12-19T12:07:25.527Z"
+  },
+  {
+    "title": "Search open data portals and import data into Datasette (Datasette Advent Day 18)",
+    "link": "https://simonwillison.net/2026/Dec/18/search-open-data-portals/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-19T12:07:25.527Z"
+  },
+  {
+    "title": "FTC and DOJ say that reverse acquihires need to go through antitrust review",
+    "link": "https://www.theverge.com/policy/1059671/ftc-doj-reverse-acquihires-antitrust",
+    "source": "The Verge",
+    "tag": "business",
+    "postedAt": "2026-12-19T12:07:25.527Z"
+  },
+  {
+    "title": "GTA VI Now Playable at 30 FPS on Linux",
+    "link": "https://portwatch-vi.xyz/",
+    "source": "Hacker News",
+    "points": 492,
+    "postedAt": "2026-12-19T12:07:25.527Z"
+  },
+  {
+    "title": "Google’s 2026 year in review: Research breakthroughs for the agentic era",
+    "link": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/",
+    "source": "Google AI",
+    "tag": "research",
+    "postedAt": "2026-12-19T12:07:25.527Z"
+  },
+  {
+    "title": "datasette-import-from-url 0.1a1",
+    "link": "https://simonwillison.net/2026/Dec/18/datasette-import-from-url/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-19T12:07:25.527Z"
   }
 ]
