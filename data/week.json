@@ -1,73 +1,5 @@
 [
   {
-    "title": "Introducing GPT‑6.3 Astra",
-    "link": "https://openai.com/index/introducing-gpt-6-3-astra",
-    "source": "OpenAI",
-    "tag": "launch",
-    "points": 911,
-    "postedAt": "2026-12-11T23:30:17.756Z"
-  },
-  {
-    "title": "Unpatched critical vulnerabilities in orjson",
-    "link": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
-    "source": "Simon Willison",
-    "tag": "security",
-    "postedAt": "2026-12-11T23:30:17.756Z"
-  },
-  {
-    "title": "Google’s SynthID Detector is checking for C2PA metadata now",
-    "link": "https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video",
-    "source": "The Verge",
-    "postedAt": "2026-12-11T23:30:17.756Z"
-  },
-  {
-    "title": "Dario Amodei wants to destroy open LLMs through the TRACE Act?",
-    "link": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
-    "source": "Hacker News",
-    "points": 1736,
-    "postedAt": "2026-12-11T23:30:17.756Z"
-  },
-  {
-    "title": "How Mozilla used GPT-6 Cyber to find 146 Firefox bugs",
-    "link": "https://openai.com/business/customer-stories/mozilla-firefox-security",
-    "source": "OpenAI",
-    "tag": "model",
-    "postedAt": "2026-12-11T23:30:17.756Z"
-  },
-  {
-    "title": "sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Day 10)",
-    "link": "https://simonwillison.net/2026/Dec/10/sqlite-utils-migrations/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-11T23:30:17.756Z"
-  },
-  {
-    "title": "OpenAI says GPT-6.3 Astra now natively understands video and audio",
-    "link": "https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra",
-    "source": "The Verge",
-    "tag": "model",
-    "postedAt": "2026-12-11T23:30:17.756Z"
-  },
-  {
-    "title": "OpenFace – A permanent archive for open-source AI models",
-    "link": "https://openface.co/",
-    "source": "Hacker News",
-    "tag": "open-source",
-    "points": 833,
-    "postedAt": "2026-12-11T23:30:17.756Z"
-  },
-  {
-    "title": "Easing power grid congestion",
-    "link": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
-    "source": "Google DeepMind",
-    "postedAt": "2026-12-11T23:30:17.756Z"
-  },
-  {
-    "title": "Two-factor authentication required for all Vercel accounts by January 20, 2027",
-    "link": "https://vercel.com/changelog/two-factor-authentication-required-for-all-vercel-accounts-by-january-20-2027",
-    "source": "Vercel",
-    "postedAt": "2026-12-11T23:30:17.756Z"
-  },
-  {
     "title": "Anthropic raises a red flag weeks before training its next model",
     "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQNG9YQ1hlbDhpcE1mQ056Mm8xV3l0RHRUb0lRa3c2LVdlVkZabjZzMXhYVWVXZFdRdGVlT2pXVEhTVzdBdjBlWC1ILVRjNXQ5MHN4V1RDTlVrRUtLQ1IzOFQxd0NUaGhSSXh5dHZiMy1IWXhNUmhZR3gzcmF5Rm4tdVhDZi1xVWNKYXN3Tm5XZHBZZw?oc=5",
     "source": "TheStreet",
@@ -559,5 +491,73 @@
     "link": "https://simonwillison.net/2026/Dec/18/datasette-import-from-url/",
     "source": "Simon Willison",
     "postedAt": "2026-12-19T12:07:25.527Z"
+  },
+  {
+    "title": "How datasette.io (and the Datasette advent calendar) are built on top of Datasette (Advent Day 19)",
+    "link": "https://simonwillison.net/2026/Dec/19/datasette-io/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-20T12:17:09.892Z"
+  },
+  {
+    "title": "OpenAI claims to have solved another prestigious Millennium Prize problem in mathematics",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem",
+    "source": "The Verge",
+    "postedAt": "2026-12-20T12:17:09.892Z"
+  },
+  {
+    "title": "Anthropic is becoming one of the greatest threats to scientific freedom",
+    "link": "https://twitter.com/mark_k/status/2134189805395120497",
+    "source": "Hacker News",
+    "points": 2526,
+    "postedAt": "2026-12-20T12:17:09.892Z"
+  },
+  {
+    "title": "Quoting Maciej Cegłowski",
+    "link": "https://simonwillison.net/2026/Dec/19/maciej-ceglowski/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-20T12:17:09.892Z"
+  },
+  {
+    "title": "The year AI got better, and the backlash got worse",
+    "link": "https://www.theverge.com/podcast/1059120/ai-backlash-2026-anthropic-openai-jensen-huang-nvidia-year-end-review",
+    "source": "The Verge",
+    "postedAt": "2026-12-20T12:17:09.892Z"
+  },
+  {
+    "title": "MIT + NO CLAUDE License (MITNC-1.0)",
+    "link": "https://github.com/the-shop/mitnc",
+    "source": "Hacker News",
+    "tag": "model",
+    "points": 1956,
+    "postedAt": "2026-12-20T12:17:09.892Z"
+  },
+  {
+    "title": "FAA whistleblower says AI rollout is leaving air traffic controllers ‘confused and frustrated’",
+    "link": "https://techcrunch.com/2026/12/19/faa-whistleblower-says-ai-rollout-is-leaving-air-traffic-controllers-confused-and-frustrated/",
+    "source": "TechCrunch",
+    "postedAt": "2026-12-20T12:17:09.892Z"
+  },
+  {
+    "title": "Tell HN: Opus 5.5 refuses to work on any “biology-adjacent” code",
+    "link": "https://news.ycombinator.com/item?id=50968353",
+    "source": "Hacker News",
+    "tag": "launch",
+    "points": 1529,
+    "postedAt": "2026-12-20T12:17:09.892Z"
+  },
+  {
+    "title": "Is Anthropic restricting AI research for safety — or to ‘kneecap’ its competitors?",
+    "link": "https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/",
+    "source": "TechCrunch",
+    "tag": "research",
+    "postedAt": "2026-12-20T12:17:09.892Z"
+  },
+  {
+    "title": "Don't pay Claude API rates",
+    "link": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
+    "source": "Hacker News",
+    "tag": "model",
+    "points": 813,
+    "postedAt": "2026-12-20T12:17:09.892Z"
   }
 ]
