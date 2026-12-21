@@ -1,63 +1,5 @@
 [
   {
-    "title": "Anthropic raises a red flag weeks before training its next model",
-    "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQNG9YQ1hlbDhpcE1mQ056Mm8xV3l0RHRUb0lRa3c2LVdlVkZabjZzMXhYVWVXZFdRdGVlT2pXVEhTVzdBdjBlWC1ILVRjNXQ5MHN4V1RDTlVrRUtLQ1IzOFQxd0NUaGhSSXh5dHZiMy1IWXhNUmhZR3gzcmF5Rm4tdVhDZi1xVWNKYXN3Tm5XZHBZZw?oc=5",
-    "source": "TheStreet",
-    "tag": "business",
-    "postedAt": "2026-12-12T22:11:11.415Z"
-  },
-  {
-    "title": "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11)",
-    "link": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-12T22:11:11.415Z"
-  },
-  {
-    "title": "Researchers derailed AI cyberattacks with video games",
-    "link": "https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games",
-    "source": "The Verge",
-    "postedAt": "2026-12-12T22:11:11.415Z"
-  },
-  {
-    "title": "Search smuggling: AI rigs its research to prove its point",
-    "link": "https://www.danshapiro.com/blog/2026/12/search-smuggling/",
-    "source": "Hacker News",
-    "tag": "research",
-    "points": 663,
-    "postedAt": "2026-12-12T22:11:11.415Z"
-  },
-  {
-    "title": "Helpful, Honest, and Harmless Robots",
-    "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE96UDFGVngxQ2pGRnRoQWdOZEpfTGNlZmJrYnNNRjYwVy1ROTVCNGxlRFFacG1zUVRoaFppT29vSjlUenpKRkVOb0xRZWVOTEwydU9sbFBKeUZvZzh3?oc=5",
-    "source": "Anthropic Alignment Science Blog",
-    "postedAt": "2026-12-12T22:11:11.415Z"
-  },
-  {
-    "title": "datasette-graphql 3.2a0",
-    "link": "https://simonwillison.net/2026/Dec/11/datasette-graphql/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-12T22:11:11.415Z"
-  },
-  {
-    "title": "OpenAI’s new water and power numbers are missing the big picture",
-    "link": "https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures",
-    "source": "The Verge",
-    "postedAt": "2026-12-12T22:11:11.415Z"
-  },
-  {
-    "title": "Google may have paused its work with data labeling startup Mercor",
-    "link": "https://techcrunch.com/2026/12/12/google-may-have-paused-its-work-with-data-labeling-startup-mercor/",
-    "source": "TechCrunch",
-    "postedAt": "2026-12-12T22:11:11.415Z"
-  },
-  {
-    "title": "OpenAI reportedly sees major revenue slowdown",
-    "link": "https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/",
-    "source": "TechCrunch",
-    "tag": "business",
-    "postedAt": "2026-12-12T22:11:11.415Z"
-  },
-  {
     "title": "Chasing Anthropic at $116? What $1,000 Could Be Worth in 2031.",
     "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQZThCQ0FYN0hrVm1xdDNFYkFtNHJhNTIwMjNKQjF4aGxqMnNNY1hWQXJZMW5SQXI0X1ZSUjB2N2sySm5qU1pvR21QSnFlYTJ6ZGpMMUhnRkQ5RVZUR3h2dWkxWlgzZDZLNlpJdHAweG5nb2djSkVuSlMzeUk0UE8yVlotbFY1QzlQV0FRMEYtZ1J1bzVtOFJSS1BNajQ3YXh2WmlUbURpMkhvMkk?oc=5",
     "source": "The Motley Fool",
@@ -559,5 +501,68 @@
     "tag": "model",
     "points": 813,
     "postedAt": "2026-12-20T12:17:09.892Z"
+  },
+  {
+    "title": "Introducing OpenAI Voyager",
+    "link": "https://openai.com/index/voyager",
+    "source": "OpenAI",
+    "tag": "launch",
+    "postedAt": "2026-12-21T15:21:08.012Z"
+  },
+  {
+    "title": "The Web Component (Datasette Advent Day 20)",
+    "link": "https://simonwillison.net/2026/Dec/20/datasette-lite-web-component/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-21T15:21:08.012Z"
+  },
+  {
+    "title": "Instinct is the first AI agent given access to Amazon listings",
+    "link": "https://www.theverge.com/tech/1060096/amazon-shopping-instinct-ai-agent-integration",
+    "source": "The Verge",
+    "postedAt": "2026-12-21T15:21:08.012Z"
+  },
+  {
+    "title": "GPT-Ada helps physicists make progress on decades-old problems",
+    "link": "https://openai.com/index/gpt-ada-physics",
+    "source": "OpenAI",
+    "postedAt": "2026-12-21T15:21:08.012Z"
+  },
+  {
+    "title": "BotID checks now include reason categories",
+    "link": "https://vercel.com/changelog/botid-checks-now-include-reason-categories",
+    "source": "Vercel",
+    "postedAt": "2026-12-21T15:21:08.012Z"
+  },
+  {
+    "title": "When we look at AI all we see is ourselves",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1056947/narcissus-died-you-know",
+    "source": "The Verge",
+    "postedAt": "2026-12-21T15:21:08.012Z"
+  },
+  {
+    "title": "Anthropic Accused of Undercutting Rivals With Claude Limits",
+    "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOR3Y2bndueGxycm5aRW1OYng0ZEVNZDRrbzU0QlJSWW8wdkNIVTJmMUlfSjBndi1kdnVRNEZZZVBka09MUUJmSGRITWs0TVhIMEFuZWlVbjd4NmVYR0kwbWtuLURQZWlsS1phNXpNNFNkYTEyQm05U3J2TGduU29lVDNTa1g3ZTd6RWlvY01yWFFKeU5id2FfRlZFc21HZU0xdHlUSm94ZjlpSmlRYk5kdzhvX0czemk4RGdr?oc=5",
+    "source": "Bloomberg.com",
+    "tag": "model",
+    "postedAt": "2026-12-21T15:21:08.012Z"
+  },
+  {
+    "title": "Introducing global rate limiting",
+    "link": "https://blog.cloudflare.com/global-rate-limiting/",
+    "source": "Cloudflare",
+    "tag": "launch",
+    "postedAt": "2026-12-21T15:21:08.012Z"
+  },
+  {
+    "title": "AI agent Instinct now lets you browse Amazon, but you’ll need to use Alexa to check out",
+    "link": "https://techcrunch.com/2026/12/21/ai-agent-instinct-now-lets-you-browse-amazon-but-youll-need-to-use-alexa-to-check-out/",
+    "source": "TechCrunch",
+    "postedAt": "2026-12-21T15:21:08.012Z"
+  },
+  {
+    "title": "Anthropic, CoreWeave, X-Energy, AST SpaceMobile, and More Stocks That Explain Today’s Market",
+    "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE45WFJJSUl0aGpOVFNPRDlIZkY1ZVNMSGtRWHRwU3ZfZ3gxT3hqUkdsekxybTllN0NWRzBTajBYRldJampaQjN3UkxsbF9oTG9hQXhNckpBRWstYThuVkN4RnBRekg?oc=5",
+    "source": "Barron's",
+    "postedAt": "2026-12-21T15:21:08.012Z"
   }
 ]
