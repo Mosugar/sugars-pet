@@ -1,44 +1,5 @@
 [
   {
-    "title": "Chasing Anthropic at $116? What $1,000 Could Be Worth in 2031.",
-    "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQZThCQ0FYN0hrVm1xdDNFYkFtNHJhNTIwMjNKQjF4aGxqMnNNY1hWQXJZMW5SQXI0X1ZSUjB2N2sySm5qU1pvR21QSnFlYTJ6ZGpMMUhnRkQ5RVZUR3h2dWkxWlgzZDZLNlpJdHAweG5nb2djSkVuSlMzeUk0UE8yVlotbFY1QzlQV0FRMEYtZ1J1bzVtOFJSS1BNajQ3YXh2WmlUbURpMkhvMkk?oc=5",
-    "source": "The Motley Fool",
-    "postedAt": "2026-12-13T21:36:51.420Z"
-  },
-  {
-    "title": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12)",
-    "link": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
-    "source": "Simon Willison",
-    "tag": "launch",
-    "postedAt": "2026-12-13T21:36:51.420Z"
-  },
-  {
-    "title": "There’s more to the AI viking slop that’s circulating the internet",
-    "link": "https://techcrunch.com/2026/12/13/theres-more-to-the-ai-viking-slop-thats-circulating-the-internet/",
-    "source": "TechCrunch",
-    "postedAt": "2026-12-13T21:36:51.420Z"
-  },
-  {
-    "title": "Claude users’ biggest request is AI safety",
-    "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQbUlXckxIYUo1SmJvb1FYaWZPUkFNaWo4U3J2YXlBWHBZcEE4VHZjcGNqTGkydmJIRHQyaURlZThTT1ZZcUhFMGlMNm5OSVcwUk9XSW5wMUR6d0ItN1Awa1kzWnhLcWV4Rk9KVFNLdm93d1NRTlUzUFhnODVMWnRpVjdR?oc=5",
-    "source": "TechCrunch",
-    "tag": "model",
-    "postedAt": "2026-12-13T21:36:51.420Z"
-  },
-  {
-    "title": "datasette-auth-atproto 0.1",
-    "link": "https://simonwillison.net/2026/Dec/12/datasette-auth-atproto/",
-    "source": "Simon Willison",
-    "tag": "launch",
-    "postedAt": "2026-12-13T21:36:51.420Z"
-  },
-  {
-    "title": "Researchers found that video games like Tetris can hinder AI cyberattacks",
-    "link": "https://techcrunch.com/2026/12/13/researchers-found-that-video-games-like-tetris-can-hinder-ai-cyberattacks/",
-    "source": "TechCrunch",
-    "postedAt": "2026-12-13T21:36:51.420Z"
-  },
-  {
     "title": "OpenAI and NORAD bring more holiday magic to “NORAD Tracks Santa”",
     "link": "https://openai.com/index/norad-tracks-santa-2026",
     "source": "OpenAI",
@@ -564,5 +525,68 @@
     "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE45WFJJSUl0aGpOVFNPRDlIZkY1ZVNMSGtRWHRwU3ZfZ3gxT3hqUkdsekxybTllN0NWRzBTajBYRldJampaQjN3UkxsbF9oTG9hQXhNckpBRWstYThuVkN4RnBRekg?oc=5",
     "source": "Barron's",
     "postedAt": "2026-12-21T15:21:08.012Z"
+  },
+  {
+    "title": "70 of our most helpful tips and prompts of 2026",
+    "link": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/",
+    "source": "Google AI",
+    "postedAt": "2026-12-22T14:00:19.111Z"
+  },
+  {
+    "title": "Highlights from Git 2.98",
+    "link": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
+    "source": "GitHub Blog",
+    "tag": "launch",
+    "postedAt": "2026-12-22T14:00:19.111Z"
+  },
+  {
+    "title": "Google admits AI search is making ‘far fewer people’ visit websites",
+    "link": "https://www.theverge.com/tech/1060907/google-admits-ai-reducing-search-traffic-websites",
+    "source": "The Verge",
+    "postedAt": "2026-12-22T14:00:19.111Z"
+  },
+  {
+    "title": "Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
+    "link": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+    "source": "Hugging Face",
+    "postedAt": "2026-12-22T14:00:19.111Z"
+  },
+  {
+    "title": "These are the Copilot skills GitHub employees use every day",
+    "link": "https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/",
+    "source": "GitHub Blog",
+    "postedAt": "2026-12-22T14:00:19.111Z"
+  },
+  {
+    "title": "Meta Muses can now talk to each other",
+    "link": "https://www.theverge.com/tech/1060822/meta-muse-agent-network-shared-spaces",
+    "source": "The Verge",
+    "postedAt": "2026-12-22T14:00:19.111Z"
+  },
+  {
+    "title": "From Prompt to Action: Agentic Control of Microduck in Isaac Sim and Jetson Orin Nano",
+    "link": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
+    "source": "Hugging Face",
+    "postedAt": "2026-12-22T14:00:19.111Z"
+  },
+  {
+    "title": "Quoting Artificial Analysis",
+    "link": "https://simonwillison.net/2026/Dec/21/artificial-analysis/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-22T14:00:19.111Z"
+  },
+  {
+    "title": "Indian nonprofit asks competition regulator to block Muse on WhatsApp unless rival AI assistants are allowed",
+    "link": "https://techcrunch.com/2026/12/22/indian-nonprofit-asks-competition-regulator-to-block-muse-on-whatsapp-unless-rival-ai-assistants-are-allowed/",
+    "source": "TechCrunch",
+    "tag": "policy",
+    "postedAt": "2026-12-22T14:00:19.111Z"
+  },
+  {
+    "title": "Why Anthropic Has Crushed the Broader AI Trade Since Its November IPO",
+    "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPVXYwdk11R0lFSm1jaXZrbmxlME55aVJ5TXY4ZjU0NzFDYjNtTFdXVTVpRU5HRFRLNXNrUFYtV0Jna3ZYbUV6WU1UVndDT0ZLU05tbFRudjJJcDdiNDQxWkRmMG9rb3UxZVdlUDJzejl3WDBRYWh3N3h3enlZbHZEeUl3a2plQjdmZlVOYW51d2ZJemdEdU9tVA?oc=5",
+    "source": "Business Insider",
+    "tag": "business",
+    "postedAt": "2026-12-22T14:00:19.111Z"
   }
 ]
