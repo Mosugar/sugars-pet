@@ -1,70 +1,5 @@
 [
   {
-    "title": "OpenAI and NORAD bring more holiday magic to “NORAD Tracks Santa”",
-    "link": "https://openai.com/index/norad-tracks-santa-2026",
-    "source": "OpenAI",
-    "postedAt": "2026-12-15T01:44:00.055Z"
-  },
-  {
-    "title": "Refactoring tables in Datasette with \"extract columns\" (Datasette Advent Day 14)",
-    "link": "https://simonwillison.net/2026/Dec/14/refactoring-tables/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-15T01:44:00.055Z"
-  },
-  {
-    "title": "OpenAI claims ChatGPT will use your computer faster than you can with Skydive",
-    "link": "https://www.theverge.com/ai-artificial-intelligence/1055846/openai-skydive-chatgpt-computer-use",
-    "source": "The Verge",
-    "postedAt": "2026-12-15T01:44:00.055Z"
-  },
-  {
-    "title": "DeepSeek-v4.1-Flash-1214",
-    "link": "https://api-docs.deepseek.com/zh-cn/updates/",
-    "source": "Hacker News",
-    "tag": "model",
-    "points": 1874,
-    "postedAt": "2026-12-15T01:44:00.055Z"
-  },
-  {
-    "title": "Meet Skydive",
-    "link": "https://openai.com/index/meet-skydive",
-    "source": "OpenAI",
-    "postedAt": "2026-12-15T01:44:00.055Z"
-  },
-  {
-    "title": "Quoting Sarah Drasner",
-    "link": "https://simonwillison.net/2026/Dec/14/sarah-drasner/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-15T01:44:00.055Z"
-  },
-  {
-    "title": "Apple’s iOS 27.3 update expands Siri AI",
-    "link": "https://www.theverge.com/tech/1055610/apple-ios-27-3-update-availability",
-    "source": "The Verge",
-    "tag": "launch",
-    "postedAt": "2026-12-15T01:44:00.055Z"
-  },
-  {
-    "title": "Ask HN: How do you deal with AI anxiety?",
-    "link": "https://news.ycombinator.com/item?id=50890747",
-    "source": "Hacker News",
-    "tag": "business",
-    "points": 518,
-    "postedAt": "2026-12-15T01:44:00.055Z"
-  },
-  {
-    "title": "Programmatic Inference: Compiling Requests into Self-Verifying Programs",
-    "link": "https://huggingface.co/blog/ibm-research/programmatic-inference",
-    "source": "Hugging Face",
-    "postedAt": "2026-12-15T01:44:00.055Z"
-  },
-  {
-    "title": "Vercel Agent can now clean up Vercel Flags",
-    "link": "https://vercel.com/changelog/vercel-agent-can-now-clean-up-vercel-flags",
-    "source": "Vercel",
-    "postedAt": "2026-12-15T01:44:00.055Z"
-  },
-  {
     "title": "The judgement bubble",
     "link": "https://openai.com/index/the-judgement-bubble",
     "source": "OpenAI",
@@ -588,5 +523,71 @@
     "source": "Business Insider",
     "tag": "business",
     "postedAt": "2026-12-22T14:00:19.111Z"
+  },
+  {
+    "title": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+    "link": "https://openai.com/index/chatgpt-financial-services-updates",
+    "source": "OpenAI",
+    "tag": "model",
+    "postedAt": "2026-12-23T13:49:09.541Z"
+  },
+  {
+    "title": "What if your data analytics agent can learn in between requests?",
+    "link": "https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/",
+    "source": "GitHub Blog",
+    "postedAt": "2026-12-23T13:49:09.541Z"
+  },
+  {
+    "title": "Meta is glasslighting me on smart glasses privacy",
+    "link": "https://www.theverge.com/tech/1061155/meta-glasslighting-privacy-bystander-facial-audio-redaction-smart-glasses",
+    "source": "The Verge",
+    "postedAt": "2026-12-23T13:49:09.541Z"
+  },
+  {
+    "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+    "link": "https://mistral.ai/news/mistral-discovery/",
+    "source": "Hacker News",
+    "tag": "model",
+    "points": 1526,
+    "postedAt": "2026-12-23T13:49:09.541Z"
+  },
+  {
+    "title": "An update on OpenAI’s approach to safety cases",
+    "link": "https://openai.com/index/openai-safety-cases-update",
+    "source": "OpenAI",
+    "postedAt": "2026-12-23T13:49:09.541Z"
+  },
+  {
+    "title": "Quoting Boris Cherny",
+    "link": "https://simonwillison.net/2026/Dec/23/boris-cherny/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-23T13:49:09.541Z"
+  },
+  {
+    "title": "No human in the loop",
+    "link": "https://www.theverge.com/features/1055139/no-human-in-the-loop",
+    "source": "The Verge",
+    "postedAt": "2026-12-23T13:49:09.541Z"
+  },
+  {
+    "title": "Tell HN: Claude Is Stopping My Everything",
+    "link": "https://news.ycombinator.com/item?id=51019938",
+    "source": "Hacker News",
+    "tag": "model",
+    "points": 748,
+    "postedAt": "2026-12-23T13:49:09.541Z"
+  },
+  {
+    "title": "Bringing real-time security oversight to AI agents",
+    "link": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+    "source": "Google DeepMind",
+    "tag": "security",
+    "postedAt": "2026-12-23T13:49:09.541Z"
+  },
+  {
+    "title": "Using OpenTelemetry Traces in Datasette to fix slow SQL (Datasette Advent Day 22)",
+    "link": "https://simonwillison.net/2026/Dec/22/opentelemetry-traces/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-23T13:49:09.541Z"
   }
 ]
