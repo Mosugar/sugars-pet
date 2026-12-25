@@ -1,137 +1,5 @@
 [
   {
-    "title": "How Deutsche Telekom turns conversation into connection",
-    "link": "https://openai.com/business/customer-stories/deutsche-telekom-iaw",
-    "source": "OpenAI",
-    "postedAt": "2026-12-16T17:14:28.560Z"
-  },
-  {
-    "title": "datasette 1.0a49",
-    "link": "https://simonwillison.net/2026/Dec/16/datasette/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-16T17:14:28.560Z"
-  },
-  {
-    "title": "OpenAI thinks AI agents need to get simpler",
-    "link": "https://www.theverge.com/ai-artificial-intelligence/1057321/openai-ai-agents-chatgpt-thibault-sottiaux-interview",
-    "source": "The Verge",
-    "postedAt": "2026-12-16T17:14:28.560Z"
-  },
-  {
-    "title": "Gemini Decision 2",
-    "link": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/",
-    "source": "Hacker News",
-    "tag": "model",
-    "points": 557,
-    "postedAt": "2026-12-16T17:14:28.560Z"
-  },
-  {
-    "title": "How Brex is testing Daybreak to speed up security reviews",
-    "link": "https://openai.com/business/customer-stories/brex-daybreak-security-reviews",
-    "source": "OpenAI",
-    "tag": "security",
-    "postedAt": "2026-12-16T17:14:28.560Z"
-  },
-  {
-    "title": "datasette-agent-sandbox 0.1a0",
-    "link": "https://simonwillison.net/2026/Dec/15/datasette-agent-sandbox/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-16T17:14:28.560Z"
-  },
-  {
-    "title": "Photoshop and Lightroom will let you disable generative AI",
-    "link": "https://www.theverge.com/tech/1057449/adobe-photoshop-lightroom-disable-generative-ai",
-    "source": "The Verge",
-    "postedAt": "2026-12-16T17:14:28.560Z"
-  },
-  {
-    "title": "AI attack tools are making margin calls on tech debt",
-    "link": "https://krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt/",
-    "source": "Hacker News",
-    "tag": "security",
-    "points": 406,
-    "postedAt": "2026-12-16T17:14:28.560Z"
-  },
-  {
-    "title": "Advancing frontier cyber defense with Gemini Titanium",
-    "link": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
-    "source": "Google DeepMind",
-    "tag": "model",
-    "points": 195,
-    "postedAt": "2026-12-16T17:14:28.560Z"
-  },
-  {
-    "title": "How we make Vercel Flags fast",
-    "link": "https://vercel.com/blog/how-we-make-vercel-flags-fast",
-    "source": "Vercel",
-    "postedAt": "2026-12-16T17:14:28.560Z"
-  },
-  {
-    "title": "PerfectTed is making AI everyone’s advantage",
-    "link": "https://openai.com/business/customer-stories/perfectted",
-    "source": "OpenAI",
-    "postedAt": "2026-12-17T13:04:51.629Z"
-  },
-  {
-    "title": "How to use evals to make GitHub Copilot more effective",
-    "link": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/",
-    "source": "GitHub Blog",
-    "postedAt": "2026-12-17T13:04:51.629Z"
-  },
-  {
-    "title": "You can talk to Muse on Meta’s AI smart glasses now",
-    "link": "https://www.theverge.com/ai-artificial-intelligence/1057612/meta-ray-ban-ai-glasses-muse",
-    "source": "The Verge",
-    "postedAt": "2026-12-17T13:04:51.629Z"
-  },
-  {
-    "title": "Tell HN: Canada just passed privacy-destroying Bill C-22, companies are leaving",
-    "link": "https://news.ycombinator.com/item?id=50927980",
-    "source": "Hacker News",
-    "points": 1845,
-    "postedAt": "2026-12-17T13:04:51.629Z"
-  },
-  {
-    "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
-    "link": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
-    "source": "Google DeepMind",
-    "tag": "model",
-    "points": 330,
-    "postedAt": "2026-12-17T13:04:51.629Z"
-  },
-  {
-    "title": "Datasette Enrichments (Datasette Advent Day 16)",
-    "link": "https://simonwillison.net/2026/Dec/16/datasette-enrichments/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-17T13:04:51.629Z"
-  },
-  {
-    "title": "Google scraps plan to force schools to allow AI summaries to use search",
-    "link": "https://www.theverge.com/policy/1057620/google-search-ai-schools-ftc",
-    "source": "The Verge",
-    "postedAt": "2026-12-17T13:04:51.629Z"
-  },
-  {
-    "title": "Opensky – Open-source alternative to OpenAI Skydive",
-    "link": "https://github.com/saadkamal/opensky",
-    "source": "Hacker News",
-    "tag": "open-source",
-    "points": 541,
-    "postedAt": "2026-12-17T13:04:51.629Z"
-  },
-  {
-    "title": "Hugging Face Memo Series",
-    "link": "https://huggingface.co/blog/huggingface/hugging-face-memo-series-security",
-    "source": "Hugging Face",
-    "postedAt": "2026-12-17T13:04:51.629Z"
-  },
-  {
-    "title": "xkcd 3338: Internet Friends",
-    "link": "https://simonwillison.net/2026/Dec/16/xkcd-3338-internet-friends/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-17T13:04:51.629Z"
-  },
-  {
     "title": "Global post-election report",
     "link": "https://openai.com/index/global-post-election-report",
     "source": "OpenAI",
@@ -588,5 +456,71 @@
     "link": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
     "source": "TechCrunch",
     "postedAt": "2026-12-24T13:53:06.754Z"
+  },
+  {
+    "title": "Claude Code v2.1.358 Updates Windows Auto Checks",
+    "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxONjJIWVpTdmszeHJlallwdmMzZXNUQ3dXcy1VSzFpSmJRWmZybTlsc3BpeS1CZ1JqS1NDNDNVSnBwWVV2eWRFenEwM0NDb21RNVJSazRSb3VVb1FudGt1QkxSQmVBY09ua3RISWRtc0JQU3pMSmlGSlZIcTJBNlZlM3ptYXM?oc=5",
+    "source": "remio",
+    "tag": "model",
+    "postedAt": "2026-12-25T13:46:40.929Z"
+  },
+  {
+    "title": "How I build and release Datasette plugins (Datasette Advent Day 25)",
+    "link": "https://simonwillison.net/2026/Dec/25/building-datasette-plugins/",
+    "source": "Simon Willison",
+    "tag": "launch",
+    "postedAt": "2026-12-25T13:46:40.929Z"
+  },
+  {
+    "title": "Jensen Huang and the dark side of the founder myth",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1057707/jensen-huang-founder-myth",
+    "source": "The Verge",
+    "postedAt": "2026-12-25T13:46:40.929Z"
+  },
+  {
+    "title": "Zerotier Data Security Incident",
+    "link": "https://status.zerotier.com/posts/details/PEAUZTB",
+    "source": "Hacker News",
+    "tag": "security",
+    "points": 150,
+    "postedAt": "2026-12-25T13:46:40.929Z"
+  },
+  {
+    "title": "Anthropic Faces Claude Cancellations Over Opus 5.6 Research Limits",
+    "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQXy1BcUwtOGFUNUUwY3pETFI1c2dzS3AtcTFJX2V3dDNTQWIwSmU2T0xlU2pZTXpjUUZjMEl3b2FSOW4xQUU0bFZjaWV6SmNtcUJyVy1jVHN1MzRRZVhLdU4tNlotVUo2ZEFmYXF0Tmp1TjRVekJadW45eDVLWHhEQnl0VDI2UGl6czZuYndaY2JlUGUwVU85VEF4SlhaTHZsNWM4aF9PNGxyOExqbE15MFFtdG8zV2pwd2hpVHZFVHo?oc=5",
+    "source": "ClashReport",
+    "tag": "research",
+    "postedAt": "2026-12-25T13:46:40.929Z"
+  },
+  {
+    "title": "Sharing SQLite databases with others on dbshare.town (Datasette Advent Day 24)",
+    "link": "https://simonwillison.net/2026/Dec/24/dbshare-town/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-25T13:46:40.929Z"
+  },
+  {
+    "title": "Rabbit R1 gets a ‘rebirth’ with OS3 software overhaul",
+    "link": "https://www.theverge.com/ai-artificial-intelligence/1062692/rabbit-r1-rebirth-os3-software-update",
+    "source": "The Verge",
+    "postedAt": "2026-12-25T13:46:40.929Z"
+  },
+  {
+    "title": "GLM 5.4 from Z.ai is now available on Vercel Token Pass",
+    "link": "https://vercel.com/changelog/glm-5-4-from-z-ai-is-now-available-on-vercel-token-pass",
+    "source": "Vercel",
+    "tag": "launch",
+    "postedAt": "2026-12-25T13:46:40.929Z"
+  },
+  {
+    "title": "In defense of OpenAI’s anti-capitalist poet AI agents",
+    "link": "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
+    "source": "TechCrunch",
+    "postedAt": "2026-12-25T13:46:40.929Z"
+  },
+  {
+    "title": "Why tech made us feel insane this year",
+    "link": "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
+    "source": "TechCrunch",
+    "postedAt": "2026-12-25T13:46:40.929Z"
   }
 ]
