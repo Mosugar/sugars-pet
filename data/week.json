@@ -1,73 +1,5 @@
 [
   {
-    "title": "Global post-election report",
-    "link": "https://openai.com/index/global-post-election-report",
-    "source": "OpenAI",
-    "postedAt": "2026-12-18T12:45:46.434Z"
-  },
-  {
-    "title": "How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day",
-    "link": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
-    "source": "GitHub Blog",
-    "tag": "model",
-    "postedAt": "2026-12-18T12:45:46.434Z"
-  },
-  {
-    "title": "Meta’s massive AI data center is putting Congress’ new permitting law to the test",
-    "link": "https://www.theverge.com/ai-artificial-intelligence/1058774/meta-ai-data-center-baaja-permitting-law",
-    "source": "The Verge",
-    "tag": "policy",
-    "postedAt": "2026-12-18T12:45:46.434Z"
-  },
-  {
-    "title": "Mistral 5 Nano and Flash",
-    "link": "https://mistral.ai/news/mistral-5/",
-    "source": "Hacker News",
-    "tag": "model",
-    "points": 1449,
-    "postedAt": "2026-12-18T12:45:46.434Z"
-  },
-  {
-    "title": "Introducing EmbeddingGemma for Biomedicine",
-    "link": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
-    "source": "Google AI",
-    "tag": "launch",
-    "postedAt": "2026-12-18T12:45:46.434Z"
-  },
-  {
-    "title": "Quoting Hang Xu",
-    "link": "https://simonwillison.net/2026/Dec/18/hang-xu/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-18T12:45:46.434Z"
-  },
-  {
-    "title": "Congress found a guy they’re madder at than Jensen Huang",
-    "link": "https://www.theverge.com/policy/1058656/commerce-secretary-howard-lutnick-senate-hearing",
-    "source": "The Verge",
-    "tag": "policy",
-    "postedAt": "2026-12-18T12:45:46.434Z"
-  },
-  {
-    "title": "Ask HN: Google disabled my company's billing mail out of the blue",
-    "link": "https://news.ycombinator.com/item?id=50936177",
-    "source": "Hacker News",
-    "points": 724,
-    "postedAt": "2026-12-18T12:45:46.434Z"
-  },
-  {
-    "title": "Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters",
-    "link": "https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts",
-    "source": "Hugging Face",
-    "tag": "launch",
-    "postedAt": "2026-12-18T12:45:46.434Z"
-  },
-  {
-    "title": "llm-openai-via-codex 0.1a1",
-    "link": "https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/",
-    "source": "Simon Willison",
-    "postedAt": "2026-12-18T12:45:46.434Z"
-  },
-  {
     "title": "Staying in the loop: Measuring human oversight of agent-mediated AI research",
     "link": "https://openai.com/index/human-oversight-of-ai-research",
     "source": "OpenAI",
@@ -522,5 +454,64 @@
     "link": "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
     "source": "TechCrunch",
     "postedAt": "2026-12-25T13:46:40.929Z"
+  },
+  {
+    "title": "OpenAI and Anthropic report AI-discovered cryptography weaknesses — Fortune",
+    "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOb1dNOXFwTlVTdkpza2swWFdyTFFlV3FnMWptbVpzZTFVTVVPQkF1V1RNRnBRR2UwQ2s4UnpsaEk0bUNTLTgtUElaR1lUZTdZMU1IeHBiOFlsZUpOSUMyY29wMzlld2FqS3lTUTBqZlh3aWtfLVBZTERRTjUybmJhbFNuYS1Rb0g2aHFxazN5ejVyT2tHQkJ0bDNQSzRZX05zZDQ1MHhqaHRWMUdIWXoyS0lNMVBYRWRTR3ZoU0dB?oc=5",
+    "source": "UA.NEWS",
+    "postedAt": "2026-12-26T13:02:57.190Z"
+  },
+  {
+    "title": "Quoting Sholto Douglas, Anthropic",
+    "link": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-26T13:02:57.190Z"
+  },
+  {
+    "title": "2026 was the year AI pace-quitting became a thing",
+    "link": "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/",
+    "source": "TechCrunch",
+    "postedAt": "2026-12-26T13:02:57.190Z"
+  },
+  {
+    "title": "The Grug Brained Developer (2022)",
+    "link": "https://grugbrain.dev/",
+    "source": "Hacker News",
+    "points": 684,
+    "postedAt": "2026-12-26T13:02:57.190Z"
+  },
+  {
+    "title": "If Anthropic and Broadcom Are Both Worth $2 Trillion, Alphabet Stock Is a Screaming Buy",
+    "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOLVVmcWxHVm10VVlSMHFHVzNvdEZudHhXaWh5d1RpaF9MQ21JZHJ2MnotY21JMmFMaEhkVDRRb05LREpvQXFjalFqdDlpdHhVeEJqR0NYYm1WVGxpaDFlaFNKWC0tdG9OYTZmRnhoNldLNzN5UnRfVkNGa3IyLXlNRkE1T2lyMWEzNV9QdVdUeE5mY19hOFl2NWZJaFpqQWNNLVkxTWRSMk9PTGRtZ1g2TFBxMUo5VE8zbmdhUjJR?oc=5",
+    "source": "The Motley Fool",
+    "postedAt": "2026-12-26T13:02:57.190Z"
+  },
+  {
+    "title": "Pelican brass band Christmas carols",
+    "link": "https://simonwillison.net/2026/Dec/25/pelican-brass-band/",
+    "source": "Simon Willison",
+    "postedAt": "2026-12-26T13:02:57.190Z"
+  },
+  {
+    "title": "Inference Cooperative",
+    "link": "https://docs.inference.coop/",
+    "source": "Hacker News",
+    "points": 390,
+    "postedAt": "2026-12-26T13:02:57.190Z"
+  },
+  {
+    "title": "Ask HN: Does Anthropic use opted-out Claude traces to build RL environments?",
+    "link": "https://news.ycombinator.com/item?id=51050528",
+    "source": "Hacker News",
+    "tag": "model",
+    "points": 330,
+    "postedAt": "2026-12-26T13:02:57.190Z"
+  },
+  {
+    "title": "Daedlock/hyperbox: Hyper fast email client. Linux, macOS and Windows",
+    "link": "https://github.com/daedlock/hyperbox",
+    "source": "Hacker News",
+    "points": 198,
+    "postedAt": "2026-12-26T13:02:57.190Z"
   }
 ]
